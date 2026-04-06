@@ -1,0 +1,1 @@
+export { default as BcEmptyPlaceholder } from "./BcEmptyPlaceholder.vue";

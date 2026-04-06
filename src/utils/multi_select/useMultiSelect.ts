@@ -1,0 +1,206 @@
+import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
+import type { OptionKey, BcMultiSelectProps } from "./types";
+
+export function useMultiSelect<T>(
+	props: BcMultiSelectProps<T>,
+	emit: (e: "update:modelValue", value: OptionKey[]) => void,
+) {
+	const containerRef = ref<HTMLElement | null>(null);
+	const panelRef = ref<HTMLElement | null>(null);
+	const searchRef = ref<HTMLInputElement | null>(null);
+
+	const isOpen = ref(false);
+	const search = ref("");
+
+	// ==============================
+	// Resolvers
+	// ==============================
+
+	const getKey = (option: T): OptionKey => {
+		return props.optionKey ? props.optionKey(option) : (option as Record<string, unknown>)["key"] as OptionKey;
+	};
+
+	const getLabel = (option: T): string => {
+		if (props.optionLabel) return props.optionLabel(option);
+		const raw = (option as Record<string, unknown>)["placeholder"];
+		return raw != null ? String(raw) : "";
+	};
+
+	// ==============================
+	// Computed
+	// ==============================
+
+	const selected = computed({
+		get: () => props.modelValue,
+		set: (value) => emit("update:modelValue", value),
+	});
+
+	const filteredOptions = computed(() => {
+		if (!search.value) return props.options;
+		const q = search.value.toLowerCase();
+		return props.options.filter(o => getLabel(o).toLowerCase().includes(q));
+	});
+
+	const selectedOptions = computed(() => {
+		const keys = new Set(selected.value);
+		return props.options.filter(o => keys.has(getKey(o)));
+	});
+
+	const isLimitReached = computed(() => {
+		return props.max != null && selected.value.length >= props.max;
+	});
+
+	const isAllSelected = computed(() => {
+		return props.options.length > 0 && selected.value.length === props.options.length;
+	});
+
+	const isValid = computed(() => {
+		if (props.min != null && selected.value.length < props.min) return false;
+		if (props.max != null && selected.value.length > props.max) return false;
+		return true;
+	});
+
+	// ==============================
+	// Actions
+	// ==============================
+
+	const isSelected = (option: T): boolean => {
+		return selected.value.includes(getKey(option));
+	};
+
+	const isInteractive = () => !props.disabled && !props.readonly;
+
+	const selectAll = () => {
+		if (!isInteractive()) return;
+		const allKeys = props.options.map(o => getKey(o));
+		if (props.max != null) {
+			selected.value = allKeys.slice(0, props.max);
+		} else {
+			selected.value = allKeys;
+		}
+	};
+
+	const deselectAll = () => {
+		if (!isInteractive()) return;
+		selected.value = [];
+	};
+
+	const toggleAll = () => {
+		isAllSelected.value ? deselectAll() : selectAll();
+	};
+
+	const toggle = (option: T) => {
+		if (!isInteractive()) return;
+
+		const key = getKey(option);
+		const idx = selected.value.indexOf(key);
+
+		if (idx !== -1) {
+			selected.value = selected.value.filter(k => k !== key);
+		} else {
+			if (isLimitReached.value) return;
+			selected.value = [...selected.value, key];
+		}
+	};
+
+	const remove = (key: OptionKey) => {
+		if (!isInteractive()) return;
+		selected.value = selected.value.filter(k => k !== key);
+	};
+
+	const clear = () => {
+		if (!isInteractive()) return;
+		selected.value = [];
+	};
+
+	const open = () => {
+		if (props.disabled || props.readonly) return;
+		isOpen.value = true;
+		nextTick(() => {
+			searchRef.value?.focus();
+			calculatePosition();
+		});
+	};
+
+	const close = () => {
+		isOpen.value = false;
+		search.value = "";
+	};
+
+	const toggleOpen = () => {
+		isOpen.value ? close() : open();
+	};
+
+	// ==============================
+	// Positioning
+	// ==============================
+
+	const calculatePosition = () => {
+		if (!containerRef.value || !panelRef.value) return;
+
+		const rect = containerRef.value.getBoundingClientRect();
+		const spaceBelow = window.innerHeight - rect.bottom;
+		const spaceAbove = rect.top;
+		const panelHeight = Math.min(280, Math.max(spaceBelow, spaceAbove) - 10);
+
+		if (spaceBelow >= 280 || spaceBelow >= spaceAbove) {
+			panelRef.value.style.top = `${rect.height + 4}px`;
+			panelRef.value.style.bottom = "auto";
+		} else {
+			panelRef.value.style.bottom = `${rect.height + 4}px`;
+			panelRef.value.style.top = "auto";
+		}
+
+		panelRef.value.style.maxHeight = `${panelHeight}px`;
+	};
+
+	// ==============================
+	// Outside click / Esc
+	// ==============================
+
+	const handleClickOutside = (event: MouseEvent) => {
+		if (containerRef.value && !containerRef.value.contains(event.target as Node)) {
+			close();
+		}
+	};
+
+	const handleKeydown = (event: KeyboardEvent) => {
+		if (event.key === "Escape") close();
+	};
+
+	onMounted(() => {
+		document.addEventListener("click", handleClickOutside);
+		document.addEventListener("keydown", handleKeydown);
+	});
+
+	onBeforeUnmount(() => {
+		document.removeEventListener("click", handleClickOutside);
+		document.removeEventListener("keydown", handleKeydown);
+	});
+
+	return {
+		containerRef,
+		panelRef,
+		searchRef,
+		isOpen,
+		search,
+		selected,
+		filteredOptions,
+		selectedOptions,
+		isLimitReached,
+		isAllSelected,
+		isValid,
+		getKey,
+		getLabel,
+		isSelected,
+		toggle,
+		toggleAll,
+		selectAll,
+		deselectAll,
+		remove,
+		clear,
+		open,
+		close,
+		toggleOpen,
+	};
+}

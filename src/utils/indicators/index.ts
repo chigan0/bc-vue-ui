@@ -1,0 +1,1 @@
+export { default as BcBooleanIndicator } from "./BcBooleanIndicator.vue"

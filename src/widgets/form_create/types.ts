@@ -1,0 +1,58 @@
+import type { BcInputMask } from "../../utils/input/types";
+import type { FileAccept } from "../../utils/file_upload/types/enums";
+import type { Ref } from "vue";
+
+export type FieldType = 'input' | 'select' | 'multiselect' | 'checkbox' | 'file';
+
+export interface FormField {
+	key: string;
+	label: string;
+	type: FieldType;
+	required?: boolean;
+	default?: unknown;
+	description?: string;
+	hidden?: boolean;
+
+	// input
+	inputType?: string;
+	maxLen?: number;
+	minLen?: number;
+	email?: boolean;
+	mask?: BcInputMask;
+	placeholder?: string;
+
+	// select
+	options?: any[] | Ref<any[]>;
+	optionKey?: string | ((o: any) => string | number);
+	optionLabel?: string | ((o: any) => string);
+	resetEl?: boolean;
+
+	// multiselect
+	searchable?: boolean;
+	max?: number;
+	min?: number;
+
+	// file
+	multiple?: boolean;
+	maxSize?: number;
+	accept?: FileAccept[];
+}
+
+export interface BcFormCreateProps {
+	schema: FormField[];
+	modelValue: Record<string, any>;
+	submitText?: string;
+	showSubmit?: boolean;
+	loading?: boolean;
+	disabled?: boolean;
+}
+
+export interface BcFormCreateEmits {
+	(e: 'update:modelValue', value: Record<string, any>): void;
+	(e: 'submit', value: Record<string, any>): void;
+}
+
+export interface BcFormCreateExpose {
+	validate: () => boolean;
+	reset: () => void;
+}

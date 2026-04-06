@@ -1,0 +1,57 @@
+export default {
+  validation: {
+    required: 'Міндетті өріс.',
+    minLen: 'Ең аз ұзындық — {len} таңба.',
+    maxLen: 'Ең көп ұзындық — {len} таңба.',
+    equalLength: 'Ұзындық дәл {len} таңба болуы керек.',
+    email: 'Email пішімі дұрыс емес.',
+    requiredSelect: 'Таңдау міндетті.',
+    unsupportedFormat: '"{name}" пішімі қолдау көрсетілмейді',
+    fileTooLarge: '"{name}" файлы {maxSize} MB-тан асады',
+  },
+  dropdown: {
+    placeholder: 'Мәнді таңдаңыз',
+    notSelected: 'Таңдалмаған',
+  },
+  multiSelect: {
+    placeholder: 'Таңдаңыз...',
+    search: 'Іздеу...',
+    selectAll: 'Барлығын таңдау',
+    deselectAll: 'Барлығын алу',
+    notFound: 'Ештеңе табылмады',
+    min: 'Ең аз: {min}',
+  },
+  emptyPlaceholder: {
+    title: 'Бұл бет әзірге бос',
+    subtitle: 'Деректерді қосу арқылы басқарыңыз',
+  },
+  fileUpload: {
+    dragText: 'Фотоны осында сүйреңіз немесе',
+    attach: 'Тіркеңіз',
+    maxFileSize: 'Файлдың ең үлкен көлемі: {maxSize} MB',
+    fileCount: '0 файл | {n} файл | {n} файл | {n} файл',
+  },
+  confirmModal: {
+    title: 'Растау',
+    message: 'Сенімдісіз бе?',
+    confirm: 'Растау',
+    cancel: 'Бас тарту',
+  },
+  detailList: {
+    edit: 'Өзгерту',
+    cancel: 'Бас тарту',
+    save: 'Сақтау',
+  },
+  formCreate: {
+    submit: 'Жасау',
+  },
+  formModal: {
+    title: 'Жасау',
+    submit: 'Жасау',
+  },
+  table: {
+    rangeOf: '{start}-{end} / {total} жазба',
+    show: 'Көрсету',
+    records: 'жазба',
+  },
+}

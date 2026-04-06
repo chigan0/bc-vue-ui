@@ -1,0 +1,279 @@
+<script setup lang="ts">
+	import { useI18n } from 'vue-i18n';
+	import { BcInput } from "../../utils/input";
+	import { BcDropdown } from "../../utils/dropdown";
+	import { BcMultiSelect } from "../../utils/multi_select";
+	import { BcCheckbox } from "../../utils/common";
+	import { BcFileUpload } from "../../utils/file_upload";
+	import { useFormCreate } from "./useFormCreate";
+	import type { BcFormCreateProps, BcFormCreateEmits, BcFormCreateExpose } from "./types";
+
+	const { t } = useI18n();
+
+	const props = withDefaults(defineProps<BcFormCreateProps>(), {
+		submitText: undefined,
+		showSubmit: true,
+		loading: false,
+		disabled: false,
+	});
+
+	const emit = defineEmits<BcFormCreateEmits>();
+
+	const {
+		visibleFields,
+		setFieldRef,
+		updateField,
+		getFieldValue,
+		resolveOptions,
+		validate,
+		reset,
+	} = useFormCreate(
+		() => props.schema,
+		() => props.modelValue,
+		emit,
+	);
+
+	const onSubmit = () => {
+		if (!validate()) return;
+		emit('submit', { ...props.modelValue });
+	};
+
+	defineExpose<BcFormCreateExpose>({ validate, reset });
+</script>
+
+<template>
+	<form class="bc-form-create" @submit.prevent="onSubmit">
+		<div class="bc-form-create__fields">
+			<template v-for="field in visibleFields" :key="field.key">
+				<!-- Custom slot override -->
+				<div v-if="$slots[`field-${field.key}`]" class="bc-form-create__row">
+					<label class="bc-form-create__label">
+						{{ field.label }}
+						<span v-if="field.required" class="bc-form-create__required">*</span>
+					</label>
+					<p v-if="field.description" class="bc-form-create__description">{{ field.description }}</p>
+					<div class="bc-form-create__control">
+						<slot
+							:name="`field-${field.key}`"
+							:field="field"
+							:value="getFieldValue(field.key)"
+							:update="(val: unknown) => updateField(field.key, val)"
+						/>
+					</div>
+				</div>
+
+				<!-- Input -->
+				<div v-else-if="field.type === 'input'" class="bc-form-create__row">
+					<div class="bc-form-create__control">
+						<bc-input
+							:ref="setFieldRef(field.key)"
+							:model-value="getFieldValue(field.key)"
+							:type="field.inputType"
+							:required="field.required"
+							:max-len="field.maxLen"
+							:min-len="field.minLen"
+							:email="field.email"
+							:mask="field.mask"
+							:placeholder="field.placeholder ?? field.label"
+							:readonly="disabled"
+							@update:model-value="updateField(field.key, $event)"
+						/>
+					</div>
+				</div>
+
+				<!-- Select -->
+				<div v-else-if="field.type === 'select'" class="bc-form-create__row">
+					<label class="bc-form-create__label">
+						{{ field.label }}
+						<span v-if="field.required" class="bc-form-create__required">*</span>
+					</label>
+					<p v-if="field.description" class="bc-form-create__description">{{ field.description }}</p>
+					<div class="bc-form-create__control">
+						<bc-dropdown
+							:ref="setFieldRef(field.key)"
+							:model-value="getFieldValue(field.key)"
+							:options="resolveOptions(field)"
+							:placeholder="field.placeholder ?? field.label"
+							:key-attr="typeof field.optionKey === 'string' ? field.optionKey : 'key'"
+							:placeholder-attr="typeof field.optionLabel === 'string' ? field.optionLabel : 'placeholder'"
+							:reset-el="field.resetEl ?? true"
+							:readonly="disabled"
+							@update:model-value="updateField(field.key, $event)"
+						/>
+					</div>
+				</div>
+
+				<!-- Multiselect -->
+				<div v-else-if="field.type === 'multiselect'" class="bc-form-create__row">
+					<label class="bc-form-create__label">
+						{{ field.label }}
+						<span v-if="field.required" class="bc-form-create__required">*</span>
+					</label>
+					<p v-if="field.description" class="bc-form-create__description">{{ field.description }}</p>
+					<div class="bc-form-create__control">
+						<bc-multi-select
+							:ref="setFieldRef(field.key)"
+							:model-value="getFieldValue(field.key) ?? []"
+							:options="resolveOptions(field)"
+							:option-key="typeof field.optionKey === 'function' ? field.optionKey : undefined"
+							:option-label="typeof field.optionLabel === 'function' ? field.optionLabel : undefined"
+							:placeholder="field.placeholder ?? field.label"
+							:searchable="field.searchable ?? true"
+							:disabled="disabled"
+							:max="field.max"
+							:min="field.min"
+							@update:model-value="updateField(field.key, $event)"
+						/>
+					</div>
+				</div>
+
+				<!-- Checkbox -->
+				<div v-else-if="field.type === 'checkbox'" class="bc-form-create__row bc-form-create__row--inline">
+					<div class="bc-form-create__control">
+						<bc-checkbox
+							:ref="setFieldRef(field.key)"
+							:model-value="getFieldValue(field.key) ?? false"
+							:label="field.label"
+							:disabled="disabled"
+							@update:model-value="updateField(field.key, $event)"
+						/>
+					</div>
+					<p v-if="field.description" class="bc-form-create__description">{{ field.description }}</p>
+				</div>
+
+				<!-- File -->
+				<div v-else-if="field.type === 'file'" class="bc-form-create__row">
+					<label class="bc-form-create__label">
+						{{ field.label }}
+						<span v-if="field.required" class="bc-form-create__required">*</span>
+					</label>
+					<p v-if="field.description" class="bc-form-create__description">{{ field.description }}</p>
+					<div class="bc-form-create__control">
+						<bc-file-upload
+							:ref="setFieldRef(field.key)"
+							:multiple="field.multiple ?? false"
+							:max-size="field.maxSize"
+							:accept="field.accept"
+							:disabled="disabled"
+						/>
+					</div>
+				</div>
+			</template>
+		</div>
+
+		<!-- Submit -->
+		<slot name="actions" :validate="validate" :loading="loading" :disabled="disabled">
+			<div v-if="showSubmit" class="bc-form-create__actions">
+				<button
+					type="submit"
+					class="bc-form-create__submit"
+					:disabled="loading || disabled"
+				>
+					<span v-if="loading" class="bc-form-create__spinner" />
+					{{ submitText ?? t('bc.formCreate.submit') }}
+				</button>
+			</div>
+		</slot>
+	</form>
+</template>
+
+<style scoped>
+	.bc-form-create {
+		display: flex;
+		flex-direction: column;
+		gap: var(--bc-form-gap, 24px);
+	}
+
+	.bc-form-create__fields {
+		display: flex;
+		flex-direction: column;
+		gap: var(--bc-form-fields-gap, 20px);
+	}
+
+	.bc-form-create__row {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+	}
+
+	.bc-form-create__row--inline {
+		gap: 8px;
+	}
+
+	.bc-form-create__label {
+		font-size: var(--bc-form-label-size, 0.875rem);
+		font-weight: var(--bc-form-label-weight, 500);
+		color: var(--bc-form-label-color, #374151);
+	}
+
+	.bc-form-create__label--inline {
+		font-weight: 400;
+		cursor: pointer;
+	}
+
+	.bc-form-create__required {
+		color: var(--color-error, #ef4444);
+		margin-left: 2px;
+	}
+
+	.bc-form-create__description {
+		font-size: 0.8125rem;
+		color: var(--gray-500, #6b7280);
+		margin: 0;
+	}
+
+	.bc-form-create__control {
+		width: 100%;
+	}
+
+	.bc-form-create__control--checkbox {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	/* Actions */
+	.bc-form-create__actions {
+		display: flex;
+		justify-content: flex-end;
+		padding-top: 8px;
+	}
+
+	.bc-form-create__submit {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 8px;
+		padding: 10px 24px;
+		font-size: 0.875rem;
+		font-weight: 500;
+		color: #fff;
+		background-color: var(--color-primary, #4769F2);
+		border: none;
+		border-radius: 10px;
+		cursor: pointer;
+		transition: opacity 0.2s;
+	}
+
+	.bc-form-create__submit:hover:not(:disabled) {
+		opacity: 0.9;
+	}
+
+	.bc-form-create__submit:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.bc-form-create__spinner {
+		width: 16px;
+		height: 16px;
+		border: 2px solid rgba(255, 255, 255, 0.3);
+		border-top-color: #fff;
+		border-radius: 50%;
+		animation: bc-form-spin 0.6s linear infinite;
+	}
+
+	@keyframes bc-form-spin {
+		to { transform: rotate(360deg); }
+	}
+</style>
