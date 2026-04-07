@@ -1,9 +1,7 @@
 import { ref, computed, useId } from 'vue';
 import type { BcFileUploadProps, BcFileItem } from './types';
 import { toFileItem } from './utils';
-import i18n from '@/i18n';
-
-const t = i18n.global.t;
+import { t } from '../../core/i18n';
 
 export function useBcFileUpload(props: Readonly<BcFileUploadProps>) {
 	const inputRef = ref<HTMLInputElement | null>(null);

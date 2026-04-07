@@ -58,6 +58,7 @@
 <style scoped>
 	.bc-tabs__items{
 		display: flex;
+		flex-wrap: var(--items-wrap, wrap);
         border: 1px solid var(--border-color, #CBCFE0);
         border-radius: var(--container-radius, 16px);
         padding: var(--container-padding, 2.5px);
@@ -71,7 +72,6 @@
 		transition: background-color 0.3s ease, color 0.3s ease, transform 0.2s ease;
 		cursor: pointer;
 		color: var(--non-active-text-color, #15141A);
-
         padding: var(--item-padding, 10px 24px);
         border-radius: var(--item-radius, 16px);
         font-size: var(--font-size, 1rem);

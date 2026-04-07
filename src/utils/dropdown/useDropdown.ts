@@ -1,8 +1,6 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import type { PropsInterface, OptionKey, Emits, Option } from "./BcDropdown.type"
-import i18n from '@/i18n';
-
-const t = i18n.global.t;
+import { t } from '../../core/i18n';
 
 export function useDropdown(props: PropsInterface, emit: Emits) {
 	// ==============================================================

@@ -25,6 +25,7 @@
 	const footerRef = ref<HTMLElement | null>(null);
 	const modalState = ref(props.defaultState);
 	const modalBody = ref<HTMLElement | null>(null);
+	const isMounted = ref(false);
 	const variantConfig: Record<EModalVariant, { class: string; transition: string }> = {
 		[EModalVariant.BOTTOM_SLIDE]: { class: 'bottom-slide', transition: 'slide-up' },
 		[EModalVariant.CENTER_POPUP]: { class: 'center-popup', transition: 'fade' },
@@ -61,14 +62,16 @@
 	}
 
 	const bodyOverflow = () => {
+		if (typeof window === 'undefined') return;
+
 		const body = document.body;
 		if (modalState.value) {
 			// Save scroll position
 			body.dataset.scrollY = window.scrollY.toString();
 			body.classList.add("body-no-scroll");
 			body.style.top = `-${window.scrollY}px`;
-		} 
-		
+		}
+
 		else {
 			const scrollY = body.dataset.scrollY || '0';
 			body.classList.remove("body-no-scroll");
@@ -104,6 +107,8 @@
 	// ==============================================================================
 
 	onMounted(() => {
+		isMounted.value = true;
+
 		if (props.defaultState){
 			bodyOverflow();
 			requestAnimationFrame(bottomAutoPadding);
@@ -123,7 +128,7 @@
 </script>
 
 <template>
-	<teleport to="body">
+	<teleport to="body" :disabled="!isMounted">
 		<transition>
 			<div 
 				class="modal-overlay flex align-end" 

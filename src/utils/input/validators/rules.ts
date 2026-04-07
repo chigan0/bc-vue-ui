@@ -1,6 +1,4 @@
-import i18n from '@/i18n';
-
-const t = i18n.global.t;
+import { t } from '../../../core/i18n';
 
 export const regex = {
     email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,

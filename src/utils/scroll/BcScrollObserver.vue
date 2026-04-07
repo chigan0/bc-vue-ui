@@ -24,6 +24,8 @@
 
 	/** Определяем источник скролла */
 	const resolveTarget = (): HTMLElement | Window => {
+		if (typeof window === 'undefined') return null as unknown as Window;
+
 		if (!props.scrollTarget) return window;
 
 		if (typeof props.scrollTarget === 'string') {
