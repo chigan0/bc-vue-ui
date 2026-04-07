@@ -7,23 +7,24 @@
 - **Единый UI-кит** — все базовые элементы (кнопки, инпуты, модалки, таблицы, формы) собраны в одном месте и выдержаны в одном стиле
 - **Готовая валидация** — инпуты из коробки поддерживают required, minLen, maxLen, email, маски ввода (телефон, anydesk и т.д.)
 - **Динамические формы** — генерация форм из схемы (`BcFormCreate`) без ручной вёрстки каждого поля
-- **i18n из коробки** — все тексты компонентов переведены на русский и казахский, легко добавить новый язык
+- **i18n из коробки** — встроенные переводы (ru, kk) регистрируются автоматически, легко добавить новый язык
 - **CSS-утилиты** — набор готовых классов для flex-раскладки, отступов, типографики, цветов — без зависимости от Tailwind
 - **TypeScript** — полная типизация пропсов, событий, expose-методов
-- **Независимый пакет** — отдельный git-репо, подключается к любому Vue 3 проекту
+- **SSR-совместимость** — компоненты безопасны для Nuxt 3 SSR
+- **Независимый пакет** — отдельный git-репо, подключается к любому Vue 3 / Nuxt 3 проекту
 
 ---
 
-## Установка
+## Установка — Vue 3
 
-### 1. Клонировать пакет в проект
+### 1. Клонировать пакет
 
 ```bash
-cd your-project/packages
-git clone <bc-vue-ui-repo-url> bc-vue-ui
+mkdir -p packages
+git clone <bc-vue-ui-repo-url> packages/bc-vue-ui
 ```
 
-### 2. Добавить зависимость в package.json
+### 2. package.json
 
 ```json
 {
@@ -33,10 +34,11 @@ git clone <bc-vue-ui-repo-url> bc-vue-ui
 }
 ```
 
-### 3. Настроить алиасы
+### 3. vite.config.ts
 
-**vite.config.ts:**
 ```ts
+import { fileURLToPath, URL } from 'node:url'
+
 resolve: {
   alias: {
     '@bibizyanki/bc-vue-ui': fileURLToPath(new URL('./packages/bc-vue-ui', import.meta.url)),
@@ -44,7 +46,8 @@ resolve: {
 }
 ```
 
-**tsconfig.app.json:**
+### 4. tsconfig.app.json
+
 ```json
 {
   "include": ["packages/bc-vue-ui/**/*", "packages/bc-vue-ui/**/*.vue"],
@@ -57,24 +60,72 @@ resolve: {
 }
 ```
 
-### 4. Подключить CSS
+### 5. main.ts
 
 ```ts
-// main.ts
 import '@bibizyanki/bc-vue-ui/src/assets/css/reset.css'
 import '@bibizyanki/bc-vue-ui/src/assets/css/bibizyanki_utils.css'
+
+import i18n from './i18n'
+import { initBcUi } from '@bibizyanki/bc-vue-ui'
+
+const app = createApp(App)
+app.use(i18n)
+initBcUi({ i18n })
+app.mount('#app')
 ```
 
-### 5. Добавить в .gitignore основного проекта
+### 6. .gitignore
 
 ```gitignore
 /packages/bc-vue-ui/
 ```
 
-### 6. Установить зависимости
+### 7. Установить зависимости
 
 ```bash
 npm install
+```
+
+---
+
+## Установка — Nuxt 3
+
+### 1. Клонировать пакет
+
+```bash
+mkdir -p packages
+git clone <bc-vue-ui-repo-url> packages/bc-vue-ui
+```
+
+### 2. nuxt.config.ts
+
+```ts
+export default defineNuxtConfig({
+  alias: {
+    '@bibizyanki/bc-vue-ui': './packages/bc-vue-ui',
+  },
+  css: [
+    '@bibizyanki/bc-vue-ui/src/assets/css/reset.css',
+    '@bibizyanki/bc-vue-ui/src/assets/css/bibizyanki_utils.css',
+  ],
+})
+```
+
+### 3. plugins/bc-ui.ts
+
+```ts
+import { initBcUi } from '@bibizyanki/bc-vue-ui'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  initBcUi({ i18n: nuxtApp.$i18n as any })
+})
+```
+
+### 4. .gitignore
+
+```gitignore
+/packages/bc-vue-ui/
 ```
 
 ---
@@ -84,10 +135,128 @@ npm install
 | Пакет | Версия | Зачем |
 |-------|--------|-------|
 | `vue` | ^3.5.0 | Фреймворк — компоненты написаны на Vue 3 Composition API |
-| `vue-i18n` | ^11.0.0 | Локализация — все тексты компонентов идут через `$t()` |
+| `vue-i18n` | ^11.0.0 | Локализация — тексты компонентов идут через `t()` |
 | `@heroicons/vue` | ^2.0.0 | Иконки — используются внутри кнопок, алертов, модалок |
 
 Эти пакеты должны быть установлены в основном проекте.
+
+---
+
+## Инициализация
+
+```ts
+import { initBcUi } from '@bibizyanki/bc-vue-ui'
+
+initBcUi({ i18n })
+```
+
+`initBcUi()` делает:
+- Сохраняет ссылку на функцию `t()` для внутреннего использования компонентами
+- Автоматически регистрирует встроенные переводы (ru, kk) через `mergeLocaleMessage`
+
+Все компоненты пакета используют `t()` через единую точку — `src/core/i18n.ts`. Пакет не импортирует ничего из хост-проекта.
+
+---
+
+## Локализация (i18n)
+
+### Встроенные языки
+
+Русский и казахский регистрируются автоматически при вызове `initBcUi({ i18n })`. Ничего делать не нужно.
+
+### Переопределение встроенных переводов
+
+Хост-проект может переопределить любой ключ — свои переводы мержатся поверх встроенных:
+
+```ts
+// src/i18n/locales/ru.ts
+export default {
+  bc: {
+    validation: { required: 'Моя версия текста' }, // переопределит
+  },
+  // остальные переводы проекта...
+}
+```
+
+### Добавление нового языка
+
+1. Берёшь `bcRu` как шаблон — видишь все ключи
+2. Переводишь
+3. Передаёшь в `initBcUi` через `locales`
+
+```ts
+import { initBcUi, bcRu } from '@bibizyanki/bc-vue-ui'
+
+// Перевёл все ключи из bcRu на французский
+const bcFr = {
+  validation: { required: 'Champ obligatoire', minLen: 'Longueur minimale — {len}', ... },
+  dropdown: { placeholder: 'Sélectionner', notSelected: 'Non sélectionné' },
+  // ...
+}
+
+initBcUi({
+  i18n,
+  locales: {
+    fr: bcFr,
+    en: bcEn, // сколько угодно языков
+  }
+})
+```
+
+### Переключение языка
+
+Стандартный механизм `vue-i18n`:
+
+```ts
+import { useI18n } from 'vue-i18n'
+
+const { locale } = useI18n()
+locale.value = 'kk' // казахский
+locale.value = 'ru' // русский
+locale.value = 'fr' // французский (если добавили)
+```
+
+Все компоненты автоматически обновят свои тексты.
+
+### Ключи локализации
+
+| Раздел | Ключи |
+|--------|-------|
+| `bc.validation` | required, minLen, maxLen, equalLength, email, requiredSelect, unsupportedFormat, fileTooLarge |
+| `bc.dropdown` | placeholder, notSelected |
+| `bc.multiSelect` | placeholder, search, selectAll, deselectAll, notFound, min |
+| `bc.emptyPlaceholder` | title, subtitle |
+| `bc.fileUpload` | dragText, attach, maxFileSize, fileCount |
+| `bc.confirmModal` | title, message, confirm, cancel |
+| `bc.detailList` | edit, cancel, save |
+| `bc.formCreate` | submit |
+| `bc.formModal` | title, submit |
+| `bc.table` | rangeOf, show, records |
+
+---
+
+## Использование
+
+Все компоненты, типы, маски, enums доступны через один импорт:
+
+```ts
+import {
+  BcInput, BcBtn, BcIconBtn, BcDotsBtn,
+  BcDropdown, BcMultiSelect, BcCheckbox,
+  Modal, EModalVariant,
+  BcTable, BcConfirmModal, BcDetailList,
+  BcFormCreate, BcFormModal,
+  BcFileUpload, FileAccept,
+  BcText, BcEmptyPlaceholder, BcBooleanIndicator,
+  Skeleton, BcTabs, BcPagination,
+  BcAlertContainer,
+  phoneKzMask, anyDeskMask, createMask,
+} from '@bibizyanki/bc-vue-ui'
+
+import type {
+  ModalExpose, BcFileUploadExpose, BcConfirmModalExpose,
+} from '@bibizyanki/bc-vue-ui'
+```
 
 ---
 
@@ -95,6 +264,7 @@ npm install
 
 ```
 src/
+├── core/           — initBcUi(), внутренний t()
 ├── utils/          — базовые компоненты
 │   ├── button/         Кнопки (Btn, BcIconBtn, BcDotsBtn)
 │   ├── input/          Инпут с валидацией и масками
@@ -118,7 +288,7 @@ src/
 │   ├── detail_list/    Детальный просмотр с инлайн-редактированием
 │   ├── confirm_modal/  Модалка подтверждения (danger/warning/default)
 │   └── form_create/    Генератор форм из схемы + форма в модалке
-├── i18n/           — локализация (ru, kk)
+├── i18n/           — встроенные переводы (ru, kk)
 └── assets/css/     — утилитарные CSS-классы
 ```
 
@@ -187,10 +357,6 @@ src/
 **Expose:** `isValid()`, `validate(force?)`
 
 **Готовые маски:** `phoneKzMask`, `anyDeskMask`, `createMask()`
-
-```ts
-import { phoneKzMask, createMask } from '@bibizyanki/bc-vue-ui/src/utils/input/masks'
-```
 
 #### `BcDropdown`
 Выпадающий список с анимацией и валидацией.
@@ -280,10 +446,6 @@ import { phoneKzMask, createMask } from '@bibizyanki/bc-vue-ui/src/utils/input/m
 | `EModalVariant.LEFT_SLIDE` | Выезжает слева |
 | `EModalVariant.RIGHT_SLIDE` | Выезжает справа |
 
-```ts
-import { EModalVariant } from '@bibizyanki/bc-vue-ui/src/utils/modal/Modal.type'
-```
-
 **Expose:** `switchModal(state: boolean | null)`
 **События:** `close:icon`, `close:overlay`, `close:esc`, `close:trigger`
 
@@ -300,8 +462,7 @@ import { EModalVariant } from '@bibizyanki/bc-vue-ui/src/utils/modal/Modal.type'
 ```
 
 ```ts
-// Из любого компонента
-import { useBcAlert } from '@bibizyanki/bc-vue-ui/src/utils/alert'
+import { useBcAlert } from '@bibizyanki/bc-vue-ui'
 
 const alert = useBcAlert()
 alert.success('Сохранено')
@@ -326,10 +487,6 @@ Drag & drop загрузка файлов с превью.
   multiple
   :max-size="10"
 />
-```
-
-```ts
-import { FileAccept } from '@bibizyanki/bc-vue-ui/src/utils/file_upload/types/enums'
 ```
 
 **Expose:** `files`, `reset()`, `open()`
@@ -463,7 +620,6 @@ import { FileAccept } from '@bibizyanki/bc-vue-ui/src/utils/file_upload/types/en
   @confirm="(done, fail) => deleteItem().then(done).catch(fail)"
 />
 
-<!-- Открыть -->
 <BcBtn @click="confirmRef.open()">Удалить</BcBtn>
 ```
 
@@ -514,70 +670,6 @@ import { FileAccept } from '@bibizyanki/bc-vue-ui/src/utils/file_upload/types/en
 
 <BcBtn @click="formModalRef.open()">Создать</BcBtn>
 ```
-
----
-
-## Локализация (i18n)
-
-Библиотека поставляется с переводами на **русский** и **казахский**.
-
-### Подключение
-
-```ts
-// src/i18n/locales/ru.ts
-import { bcRu } from '@bibizyanki/bc-vue-ui/src/i18n'
-
-export default {
-  // ваши переводы...
-  bc: bcRu
-}
-```
-
-```ts
-// src/i18n/locales/kk.ts
-import { bcKk } from '@bibizyanki/bc-vue-ui/src/i18n'
-
-export default {
-  // ваши переводы...
-  bc: bcKk
-}
-```
-
-### Переключение языка
-
-Язык переключается через стандартный механизм `vue-i18n`:
-
-```ts
-import { useI18n } from 'vue-i18n'
-
-const { locale } = useI18n()
-locale.value = 'kk' // переключить на казахский
-locale.value = 'ru' // переключить на русский
-```
-
-Все компоненты автоматически обновят свои тексты.
-
-### Добавление нового языка
-
-1. Создать файл перевода в `src/i18n/` пакета (например `en.ts`)
-2. Скопировать структуру из `ru.ts` и перевести значения
-3. Экспортировать в `src/i18n/index.ts`
-4. Подключить в основном проекте
-
-### Ключи локализации
-
-| Раздел | Ключи |
-|--------|-------|
-| `bc.validation` | required, minLen, maxLen, equalLength, email, requiredSelect, unsupportedFormat, fileTooLarge |
-| `bc.dropdown` | placeholder, notSelected |
-| `bc.multiSelect` | placeholder, search, selectAll, deselectAll, notFound, min |
-| `bc.emptyPlaceholder` | title, subtitle |
-| `bc.fileUpload` | dragText, attach, maxFileSize, fileCount |
-| `bc.confirmModal` | title, message, confirm, cancel |
-| `bc.detailList` | edit, cancel, save |
-| `bc.formCreate` | submit |
-| `bc.formModal` | title, submit |
-| `bc.table` | rangeOf, show, records |
 
 ---
 
