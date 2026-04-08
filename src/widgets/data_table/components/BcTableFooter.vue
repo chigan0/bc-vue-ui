@@ -1,9 +1,7 @@
 <script setup lang="ts">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../../core/i18n';
 	import { BcDropdown } from '../../../utils/dropdown';
 	import { BcPagination } from "../../../utils/pagination";
-
-	const { t } = useI18n();
 
 	withDefaults(defineProps<{
 		rowCount: number;

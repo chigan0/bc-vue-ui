@@ -1,11 +1,9 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { Modal, BcInput, BcBtn, Skeleton } from '../../utils';
 	import { EModalVariant } from '../../utils/modal/Modal.type';
 	import { useDetailList } from './useDetailList';
 	import type { BcDetailListProps, BcDetailListExpose } from './types';
-
-	const { t } = useI18n();
 
 	const props = withDefaults(defineProps<BcDetailListProps<T>>(), {
 		editable: true,

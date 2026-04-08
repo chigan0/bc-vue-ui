@@ -1,12 +1,10 @@
 <script setup lang="ts">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import type { BcFileUploadProps } from './types';
 	import { useBcFileUpload } from './useBcFileUpload';
 	import BcFileList from './BcFileList.vue';
 	import DecorImage from "@/assets/img/illustration.svg"
 	import { formatFileSize } from './utils';
-
-	const { t } = useI18n();
 
 	const props = withDefaults(defineProps<BcFileUploadProps>(), {
 		multiple: false,

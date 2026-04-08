@@ -1,10 +1,9 @@
 <script lang="ts" setup>
 	import { toRef, computed } from "vue";
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../../core/i18n';
 	import { BcCheckbox, BcBooleanIndicator, isBooleanLike, BcDotsBtn } from "../../../utils";
 	import { InboxIcon } from '@heroicons/vue/24/outline';
 
-	const { t } = useI18n();
 	import { usePermissions } from "@/shared/composables/usePermissions";
 	import { useTableData } from "../hooks";
 	import type {

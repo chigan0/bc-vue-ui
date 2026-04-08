@@ -1,12 +1,10 @@
 <script setup lang="ts">
 	import { ref } from 'vue';
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { Modal as BcModal, BcBtn } from "../../utils";
 	import BcFormCreate from "./BcFormCreate.vue";
 	import type { FormField, BcFormCreateExpose } from "./types";
 	import { EModalVariant } from "../../utils/modal/Modal.type";
-
-	const { t } = useI18n();
 
 	interface BcFormModalProps {
 		schema: FormField[];

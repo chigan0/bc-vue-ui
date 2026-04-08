@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { BcInput } from "../../utils/input";
 	import { BcDropdown } from "../../utils/dropdown";
 	import { BcMultiSelect } from "../../utils/multi_select";
@@ -7,8 +7,6 @@
 	import { BcFileUpload } from "../../utils/file_upload";
 	import { useFormCreate } from "./useFormCreate";
 	import type { BcFormCreateProps, BcFormCreateEmits, BcFormCreateExpose } from "./types";
-
-	const { t } = useI18n();
 
 	const props = withDefaults(defineProps<BcFormCreateProps>(), {
 		submitText: undefined,

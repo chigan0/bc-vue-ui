@@ -1,12 +1,10 @@
 <script setup lang="ts">
 	import { ref } from 'vue';
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { Modal, BcBtn } from '../../utils';
 	import { EModalVariant } from '../../utils/modal/Modal.type';
 	import type { ModalExpose } from '../../utils';
 	import type { BcConfirmModalProps, BcConfirmModalExpose } from './types';
-
-	const { t } = useI18n();
 
 	const props = withDefaults(defineProps<BcConfirmModalProps>(), {
 		title: undefined,

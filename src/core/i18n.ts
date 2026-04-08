@@ -1,7 +1,7 @@
 import bcRu from '../i18n/ru'
 import bcKk from '../i18n/kk'
 
-type TranslateFn = (key: string, params?: Record<string, any>) => string
+type TranslateFn = (key: string, params?: Record<string, any> | number) => string
 type MergeLocaleFn = (locale: string, messages: Record<string, any>) => void
 
 export type BcLocaleMessages = Record<string, Record<string, any>>
@@ -35,7 +35,7 @@ export function initBcUi(config: BcUiConfig) {
 	}
 }
 
-export function t(key: string, params?: Record<string, any>): string {
+export function t(key: string, params?: Record<string, any> | number): string {
 	if (!_t) {
 		console.warn(`[@bibizyanki/bc-vue-ui] initBcUi() не вызван. Вызовите initBcUi({ i18n }) в main.ts`)
 		return key

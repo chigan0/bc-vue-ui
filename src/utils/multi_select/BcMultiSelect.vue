@@ -1,10 +1,8 @@
 <script setup lang="ts" generic="T">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { BcCheckbox } from "..";
 	import { useMultiSelect } from "./useMultiSelect";
 	import type { OptionKey, BcMultiSelectProps } from "./types";
-
-	const { t } = useI18n();
 
 	const props = withDefaults(defineProps<BcMultiSelectProps<T>>(), {
 		placeholder: undefined,

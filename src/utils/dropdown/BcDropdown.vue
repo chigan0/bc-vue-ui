@@ -1,9 +1,8 @@
 <script setup lang="ts">
-	import { useI18n } from 'vue-i18n';
+	import { t } from '../../core/i18n';
 	import { useDropdown } from "./useDropdown";
 	import type { PropsInterface, Emits } from "./BcDropdown.type";
 
-	const { t } = useI18n();
 	const emit = defineEmits<Emits>();
 	const props = withDefaults(defineProps<PropsInterface>(), {
 		defaultState: false,
