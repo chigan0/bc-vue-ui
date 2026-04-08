@@ -1,7 +1,7 @@
 <script setup lang="ts">
 	import { computed } from 'vue';
 	import { t } from '../../core/i18n';
-	import defaultIllustration from '@/assets/img/empty_placeholder.svg';
+	import defaultIllustration from '../../assets/img/empty_placeholder.svg';
 
 	const props = withDefaults(defineProps<{
 		illustration?: string | null
