@@ -3,7 +3,7 @@
 	import type { BcFileUploadProps } from './types';
 	import { useBcFileUpload } from './useBcFileUpload';
 	import BcFileList from './BcFileList.vue';
-	import DecorImage from "@/assets/img/illustration.svg"
+	import DecorImage from "../../assets/img/illustration.svg"
 	import { formatFileSize } from './utils';
 
 	const props = withDefaults(defineProps<BcFileUploadProps>(), {
