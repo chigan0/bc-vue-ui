@@ -4,7 +4,6 @@
 	import { BcCheckbox, BcBooleanIndicator, isBooleanLike, BcDotsBtn } from "../../../utils";
 	import { InboxIcon } from '@heroicons/vue/24/outline';
 
-	import { usePermissions } from "@/shared/composables/usePermissions";
 	import { useTableData } from "../hooks";
 	import type {
 		BCDataTableExpose,
@@ -26,10 +25,8 @@
 		actions?: TableAction[];
 	}>();
 
-	const { can } = usePermissions();
-
 	const permittedActions = computed(() =>
-		props.actions?.filter(act => !act.permission || can(act.permission)) ?? []
+		props.actions ?? []
 	);
 
 	const visibleActionsFor = (row: Record<string, unknown>) =>

@@ -12,7 +12,6 @@ export interface TableAction {
 	label: string | ((row: Record<string, unknown>) => string);
 	icon?: Component;
 	color?: string;
-	permission?: string;
 	visible?: (row: Record<string, unknown>) => boolean;
 }
 
