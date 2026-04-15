@@ -14,7 +14,8 @@
 		keyAttr: "key",
 		placeholderAttr: "placeholder",
 		resetEl: true,
-		readonly: false
+		readonly: false,
+		headTag: "p"
 	});
 
 	import type { BcDropdownExpose } from "./BcDropdown.type";
@@ -46,7 +47,13 @@
 	<div class="bc-dropdown" :class="{ 'bc-dropdown-style': !unsetInputStyle, 'bc-readonly': readonly, 'bc-dropdown--error': !!errorMessage }" ref="dropDownRef">
 		<div class="bc-dropdown-head" @click="setIsOpenState()">
 			<slot name="head" :currentPlaceholder="currentPlaceholder" :currentKey="selectedKey">
-				<p>{{ currentPlaceholder }}<span v-if="props.required && selectedKey == null" class="bc-dropdown__required">*</span></p>
+				<component :is="props.headTag">
+					{{ currentPlaceholder }}
+					<span
+						v-if="props.required && selectedKey == null"
+						class="bc-dropdown__required"
+					>*</span>
+				</component>
 			</slot>
 
 			<div class="bc-dropdown-icon-state" :class="{ 'is-open': isOpen }">
@@ -92,23 +99,26 @@
 
 <style scoped>
 	.bc-dropdown-style{
-		padding: 0.75rem 0.625rem;
-		background: #ffffff;
-		border: 1px solid #cbd5e1;
+		padding: var(--dropdown-padding, 0.75rem 0.625rem);
+		background: var(--dropdown-bg, #ffffff);
+		border: 1px solid var(--dropdown-border-color, #cbd5e1);
 		border-radius: var(--dropdown-border-r, 8px);
 		cursor: pointer;
 	}
 
 	.bc-dropdown{
 		position: relative;
-		box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05);
+		box-shadow: var(--dropdown-shadow, none);
 	}
 
 	.bc-dropdown-head{
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
-		gap: 16px;
+		gap: var(--dropdown-head-gap, 16px);
+		padding: var(--dropdown-head-padding, 0);
+		background: var(--dropdown-head-bg, transparent);
+		border-radius: var(--dropdown-head-border-r, 0);
 		cursor: pointer;
 		min-height: 18px;
 		color: var(--dropdown-item-color, unset);

@@ -72,7 +72,7 @@
 				<slot>{{ message ?? t('bc.confirmModal.message') }}</slot>
 			</div>
 
-			<div class="flex gap-12 w-100 mt-2">
+			<div class="flex gap-12 w-100 mt-8">
 				<bc-btn
 					class="btn-outline btn-md w-50"
 					@click="onCancel"

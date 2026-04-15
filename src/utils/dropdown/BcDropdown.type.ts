@@ -15,6 +15,7 @@ export interface PropsInterface {
 	resetEl?: boolean;
 	readonly?: boolean;
 	required?: boolean;
+	headTag?: keyof HTMLElementTagNameMap;
 }
 
 export interface Emits{

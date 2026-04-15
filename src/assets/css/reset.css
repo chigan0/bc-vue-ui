@@ -47,10 +47,9 @@ p{
 	overflow-wrap: break-word;
 }
 
-p, span, a, input, input::placeholder{
+/* p, span, a, input, input::placeholder{
 	line-height: 125%;
-	font-family: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif !important;
-}
+} */
 
 h1, h2, h3, h4, h5, h6 {
 	text-wrap: balance;
@@ -59,7 +58,6 @@ h1, h2, h3, h4, h5, h6 {
 
 *{
 	box-sizing: border-box;
-	font-family: "Inter", "Manrope", -apple-system, BlinkMacSystemFont, Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Fira Sans,Droid Sans,Helvetica Neue,sans-serif ;
 }
 
 a{

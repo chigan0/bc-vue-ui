@@ -7,6 +7,7 @@ export * from "./button";
 export * from "./empty_placeholder";
 export * from "./indicators";
 export * from "./utils";
+export * from "./composables";
 export * from "./scroll";
 export * from "./common";
 export * from "./pagination";
@@ -15,3 +16,4 @@ export * from "./alert"
 export * from "./form_container"
 export * from "./text"
 export * from "./multi_select"
+export * from "./icon"
