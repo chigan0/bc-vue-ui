@@ -3,7 +3,7 @@
 	import { EModalVariant } from './Modal.type';
 	import type { ModalSlots, ModalProps, ModalEmit } from './Modal.type';
 
-	defineOptions({ inheritAttrs: false });
+	// defineOptions({ inheritAttrs: false });
 	const attrs = useAttrs();
 
 	// ==============================================================================
@@ -128,7 +128,8 @@
 </script>
 
 <template>
-	<teleport to="body" :disabled="!isMounted">
+	<div>
+	<!-- <teleport to="body" :disabled="!isMounted"> -->
 		<transition>
 			<div 
 				class="modal-overlay flex align-end" 
@@ -138,11 +139,18 @@
 			>
 			</div>
 		</transition>
+
+		<!-- 				v-bind="attrs"  -->
 		
 		<transition :name="resolvedVariant.transition">
-			<div :class="['modal', resolvedVariant.class]" v-if="modalState" :style="{ zIndex: modalIndex }" @click.self="() => handleClose('overlay')">
-				
-				<div class="modal-container container flex-col gap-32" v-bind="attrs">
+			<div 
+				:class="['modal', resolvedVariant.class]" 
+				v-if="modalState" 
+				:style="{ zIndex: modalIndex }" 
+				@click.self="() => handleClose('overlay')"
+			>
+
+				<div class="modal-container container flex-col">
 					<div class="modal-head">
 						<div style="max-width: 90%;">
 							<slot name="head"></slot>
@@ -161,7 +169,7 @@
 					<div class="modal-body grow-1 flex-col" ref="modalBody">
 						<slot></slot>
 						
-						<div class="footer container" ref="footerRef" v-if="$slots.footer">
+						<div class="footer" ref="footerRef" v-if="$slots.footer">
 							<slot name="footer"></slot>
 						</div>
 					</div>
@@ -169,7 +177,8 @@
 
 			</div>
 		</transition>
-	</teleport>
+	</div>
+	<!-- </teleport> -->
 </template>
 
 <style scoped>
@@ -184,6 +193,7 @@
 	}
 
 	.modal-container{
+		gap: var(--modal-container-gap, 32px);
 		height: 100%;
 		width: 100%;
 		max-width: var(--modal-max-width, none);
@@ -201,13 +211,13 @@
 		position: absolute;
 		right: 0;
 		top: 0;
-		width: 34px;
-		height: 34px;
+		width: var(--close-w, 34px);
+		height: var(--close-h, 34px);
 		transform: translateY(15%);
     	background: #fff;
 		border-radius: 50%;
 		box-shadow: 0px 4px 20px 0px #00000012;
-		padding: 10px;
+		padding: var(--close-p, 10px);
 		display: flex;
 		justify-content: center;
 		align-items: center;
