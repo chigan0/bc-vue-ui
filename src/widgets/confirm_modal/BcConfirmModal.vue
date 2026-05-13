@@ -1,9 +1,9 @@
 <script setup lang="ts">
-	import { ref } from 'vue';
+	import { ref, computed } from 'vue';
 	import { t } from '../../core/i18n';
-	import { Modal, BcBtn } from '../../utils';
-	import { EModalVariant } from '../../utils/modal/Modal.type';
-	import type { ModalExpose } from '../../utils';
+	import { Modal, BcBtn, BcTextarea } from '../../utils';
+	import { EModalVariant } from '../../utils/modal';
+	import type { ModalExpose, BcTextareaExpose } from '../../utils';
 	import type { BcConfirmModalProps, BcConfirmModalExpose } from './types';
 
 	const props = withDefaults(defineProps<BcConfirmModalProps>(), {
@@ -16,15 +16,24 @@
 	});
 
 	const emit = defineEmits<{
-		(e: 'confirm', done: () => void, fail: () => void): void; 
+		(e: 'confirm', done: () => void, fail: () => void, comment: string | null): void;
 		(e: 'cancel'): void;
 	}>();
 
-	const modalRef = ref<ModalExpose>();
+	const modalRef    = ref<ModalExpose>();
+	const commentRef  = ref<BcTextareaExpose>();
 	const pending = ref(false);
+	const comment = ref<string | null>(null);
+
+	const isConfirmDisabled = computed(() => {
+		if (!commentRef.value) return false;
+		void comment.value;
+		return !commentRef.value.isValid();
+	});
 
 	const open = () => {
 		pending.value = false;
+		comment.value = null;
 		modalRef.value?.switchModal(true);
 	};
 
@@ -37,7 +46,8 @@
 		pending.value = true;
 		const done = () => close();
 		const fail = () => { pending.value = false; };
-		emit('confirm', done, fail);
+		if (props.commentField && !commentRef.value?.validate(true)) { pending.value = false; return; }
+		emit('confirm', done, fail, comment.value);
 	};
 
 	const onCancel = () => {
@@ -72,6 +82,15 @@
 				<slot>{{ message ?? t('bc.confirmModal.message') }}</slot>
 			</div>
 
+			<bc-textarea
+				v-if="commentField"
+				ref="commentRef"
+				v-model="comment"
+				class="w-100"
+				v-bind="commentField"
+				:is-not-allowed="pending"
+			/>
+
 			<div class="flex gap-12 w-100 mt-8">
 				<bc-btn
 					class="btn-outline btn-md w-50"
@@ -86,6 +105,7 @@
 					:class="`bc-confirm__confirm--${variant}`"
 					@click="onConfirm"
 					:loading="pending"
+					:is-not-allowed="isConfirmDisabled"
 					loading-mode="inline"
 				>
 					{{ confirmText ?? t('bc.confirmModal.confirm') }}

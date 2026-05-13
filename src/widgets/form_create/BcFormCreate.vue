@@ -60,13 +60,13 @@
 					</div>
 				</div>
 
-				<!-- Input -->
-				<div v-else-if="field.type === 'input'" class="bc-form-create__row">
+				<!-- Input / Password -->
+				<div v-else-if="field.type === 'input' || field.type === 'password'" class="bc-form-create__row">
 					<div class="bc-form-create__control">
 						<bc-input
 							:ref="setFieldRef(field.key)"
-							:model-value="getFieldValue(field.key)"
-							:type="field.inputType"
+							:model-value="getFieldValue(field.key) ?? null"
+							:type="field.type === 'password' ? 'password' : field.inputType"
 							:required="field.required"
 							:max-len="field.maxLen"
 							:min-len="field.minLen"
@@ -153,6 +153,7 @@
 							:max-size="field.maxSize"
 							:accept="field.accept"
 							:disabled="disabled"
+							@update:model-value="updateField(field.key, $event)"
 						/>
 					</div>
 				</div>

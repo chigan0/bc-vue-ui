@@ -7,13 +7,14 @@ import type {
 	TableHeader,
 	SortState,
 	TableRow,
+	BcTablePagination,
 	// UseTableResult,
 } from "../types";
 
 export function useTable<TRow extends TableRow = TableRow>(
 	rawSchema: TableColumns<TRow>,
 	rows: MaybeRefOrGetter<TableRows<TRow>>,
-	options?: { perPage?: number }
+	options?: { perPage?: number; pagination?: MaybeRefOrGetter<BcTablePagination | undefined> }
 ) {
 	// ==============================
 	// Ref && Computed
@@ -21,7 +22,8 @@ export function useTable<TRow extends TableRow = TableRow>(
 	const schemaTmp = ref<TableColumns<TRow>>();
 	const sortState = ref<SortState>({key: null, direction: null});
 	const currentPage = ref(1);
-	const perPage = ref(options?.perPage ?? 10);
+	const serverPagination = computed(() => toValue(options?.pagination));
+	const perPage = ref(serverPagination.value ? 0 : (options?.perPage ?? 10));
 	const schema = computed<TableColumns<TRow>>(() => schemaTmp.value ?? rawSchema);
 
 	const tableHeader = computed<TableHeader>(() => {
@@ -32,10 +34,14 @@ export function useTable<TRow extends TableRow = TableRow>(
 				label: col.placeholder,
 				sortable: col.sortable ?? false,
 				type: col.type ?? "string",
-				clickable: col.clickable ?? false,
+				clickable: col.clickable ?? true,
 
 				textAlign: col.textAlign ?? "left",
-				verticalAlign: col.verticalAlign ?? "center"
+				verticalAlign: col.verticalAlign ?? "center",
+
+				copyable: col.copyable ?? false,
+				copyPosition: col.copyPosition,
+				copyAlwaysVisible: col.copyAlwaysVisible ?? false
 			}));
 	});
 
@@ -114,6 +120,20 @@ export function useTable<TRow extends TableRow = TableRow>(
 
 	const rangeStart = computed(() => rowCount.value === 0 ? 0 : noPagination.value ? 1 : (currentPage.value - 1) * perPage.value + 1);
 	const rangeEnd = computed(() => noPagination.value ? rowCount.value : Math.min(currentPage.value * perPage.value, rowCount.value));
+
+	// display values: server pagination overrides internal when present
+	const displayCurrentPage = computed(() => serverPagination.value?.currentPage ?? currentPage.value);
+	const displayTotalPages  = computed(() => serverPagination.value?.totalPages  ?? totalPages.value);
+	const displayRowCount    = computed(() => serverPagination.value?.totalItems   ?? rowCount.value);
+	const displayRangeStart  = computed(() => {
+		if (!serverPagination.value) return rangeStart.value;
+		const n = toValue(rows).length;
+		return n === 0 ? 0 : (serverPagination.value.currentPage - 1) * n + 1;
+	});
+	const displayRangeEnd = computed(() => {
+		if (!serverPagination.value) return rangeEnd.value;
+		return displayRangeStart.value + toValue(rows).length - 1;
+	});
 
 	// сброс на первую страницу при изменении данных или perPage
 	watch([() => toValue(rows).length, perPage], () => {
@@ -213,7 +233,7 @@ export function useTable<TRow extends TableRow = TableRow>(
 		sortState,
 		toggleSort,
 
-		// pagination
+		// pagination (internal)
 		currentPage,
 		perPage,
 		rowCount,
@@ -221,5 +241,13 @@ export function useTable<TRow extends TableRow = TableRow>(
 		rangeStart,
 		rangeEnd,
 		setPerPage,
+
+		// pagination (display — server overrides when present)
+		serverPagination,
+		displayCurrentPage,
+		displayTotalPages,
+		displayRowCount,
+		displayRangeStart,
+		displayRangeEnd,
 	}
 }

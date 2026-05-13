@@ -1,7 +1,7 @@
 <script setup lang="ts">
 	import { t } from '../../core/i18n';
 	import { useDropdown } from "./useDropdown";
-	import type { PropsInterface, Emits } from "./BcDropdown.type";
+	import type { PropsInterface, BcDropdownExpose, Emits } from "./BcDropdown.type";
 
 	const emit = defineEmits<Emits>();
 	const props = withDefaults(defineProps<PropsInterface>(), {
@@ -18,7 +18,7 @@
 		headTag: "p"
 	});
 
-	import type { BcDropdownExpose } from "./BcDropdown.type";
+
 
 	const {
 		dropDownRef,
@@ -44,7 +44,14 @@
 
 <template>
 	<div>
-	<div class="bc-dropdown" :class="{ 'bc-dropdown-style': !unsetInputStyle, 'bc-readonly': readonly, 'bc-dropdown--error': !!errorMessage }" ref="dropDownRef">
+	<div 
+		class="bc-dropdown"
+		ref="dropDownRef" 
+		:class="{ 
+			'bc-dropdown-style': !unsetInputStyle, 
+			'bc-readonly': readonly, 
+			'bc-dropdown--error': !!errorMessage 
+		}">
 		<div class="bc-dropdown-head" @click="setIsOpenState()">
 			<slot name="head" :currentPlaceholder="currentPlaceholder" :currentKey="selectedKey">
 				<component :is="props.headTag">
@@ -99,7 +106,7 @@
 
 <style scoped>
 	.bc-dropdown-style{
-		padding: var(--dropdown-padding, 0.75rem 0.625rem);
+		
 		background: var(--dropdown-bg, #ffffff);
 		border: 1px solid var(--dropdown-border-color, #cbd5e1);
 		border-radius: var(--dropdown-border-r, 8px);
@@ -115,12 +122,14 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: center;
+		padding: var(--dropdown-padding, 0.75rem 0.625rem);
 		gap: var(--dropdown-head-gap, 16px);
-		padding: var(--dropdown-head-padding, 0);
+		/* padding: var(--dropdown-head-padding, 0); */
 		background: var(--dropdown-head-bg, transparent);
 		border-radius: var(--dropdown-head-border-r, 0);
 		cursor: pointer;
-		min-height: 18px;
+		min-height: var(--dropdown-min-height, 40px);
+		height: var(--dropdown-height, auto);
 		color: var(--dropdown-item-color, unset);
 		font-size: var(--dropdown-head-size, 1rem);
 
@@ -178,8 +187,9 @@
 		border-radius: 8px;
 		transition: background-color .3s;
 		cursor: pointer;
-		font-size: var(--dropdown-item-size, 1rem);
-		color: var(--dropdown-item-color, unset)
+		font-size: var(--dropdown-item-size, var(--dropdown-head-size));
+		color: var(--dropdown-item-color, unset);
+		line-height: var(--item-li, 125%);
 	}
 
 	.is-active,

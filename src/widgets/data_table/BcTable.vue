@@ -5,6 +5,7 @@
 	import BcTableFooter from "./components/BcTableFooter.vue";
 	import BcTableHeader from "./components/BcTableHeader.vue";
 	import type { BCDataTableExpose, BcTableProps } from "./types";
+	import type { TableFilterValues } from "./types";
 
 	const props = withDefaults(defineProps<BcTableProps>(), {
 		selectable: true,
@@ -14,9 +15,15 @@
 		(e: 'row-click', row: Record<string, unknown>): void;
 		(e: 'cell-click', payload: { key: string; value: unknown; row: Record<string, unknown> }): void;
 		(e: 'action', payload: { action: string; row: Record<string, unknown> }): void;
+		(e: 'filter', values: TableFilterValues): void;
+		(e: 'filter-clear'): void;
+		(e: 'page-change', page: number): void;
 	}>()
 
-	const tableRef = ref<BCDataTableExpose | null>(null);
+	const tableRef     = ref<BCDataTableExpose | null>(null);
+	const isFilterOpen = ref(false);
+	const activeCount  = ref(0);
+
 	const {
 		tableHeader,
 		tableBody,
@@ -25,25 +32,36 @@
 		toggleSort,
 		currentPage,
 		perPage,
-		rowCount,
-		totalPages,
-		rangeStart,
-		rangeEnd,
 		setPerPage,
-	 } = useTable(props.schema, toRef(props, 'rows'), {
+		serverPagination,
+		displayCurrentPage,
+		displayTotalPages,
+		displayRowCount,
+		displayRangeStart,
+		displayRangeEnd,
+	} = useTable(props.schema, toRef(props, 'rows'), {
 		perPage: props.showPerPage === false ? 0 : 10,
-	 });
+		pagination: () => props.pagination,
+	});
 
-	 onMounted(() => {
+	const onPageChange = (page: number) => {
+		if (serverPagination.value) {
+			emit('page-change', page);
+		} else {
+			currentPage.value = page;
+		}
+	};
+
+	onMounted(() => {
 		tableRef.value?.setDtColumns(dtColumns.value.join(" "))
-	 })
+	})
 
 	const stopDtColumnsWatch = watch(
 		dtColumns,
 		(newVal) => {
 			tableRef.value?.setDtColumns(newVal.join(" "));
 		},
-		{ immediate: true } 
+		{ immediate: true }
 	);
 
 	onBeforeUnmount(() => {
@@ -53,8 +71,17 @@
 </script>
 
 <template>
-	<div class="bc-table">
-		<bc-table-header/>
+	<!-- <div class="flex gap-12"> -->
+	<div class="bc-table grow-1">
+		<bc-table-header
+			:is-filter-open="isFilterOpen"
+			:filters="props.filters"
+			:active-count="activeCount"
+			@toggle-filter="isFilterOpen = !isFilterOpen"
+			@close-filter="isFilterOpen = false"
+			@apply="(v) => { activeCount = Object.values(v).filter(Boolean).length; emit('filter', v); isFilterOpen = false; }"
+			@clear="() => { activeCount = 0; emit('filter-clear'); isFilterOpen = false; }"
+		/>
 
 		<bc-data-table
 			class="bc-table__data"
@@ -63,12 +90,17 @@
 			:sort-state="sortState"
 			:on-sort="toggleSort"
 			:actions="props.actions"
+			:loading="props.loading"
 			ref="tableRef"
 			@row-click="(row) => emit('row-click', row)"
 			@cell-click="(payload) => emit('cell-click', payload)"
 			@action="(payload) => emit('action', payload)"
 		>
-			<template v-for="col in tableHeader" :key="col.key" v-slot:[`cell-${col.key}`]="scope">
+			<template 
+				v-for="col in tableHeader" 
+				:key="col.key" 
+				v-slot:[`cell-${col.key}`]="scope"
+			>
 				<slot :name="`cell-${col.key}`" v-bind="scope"></slot>
 			</template>
 
@@ -81,17 +113,28 @@
 			</template>
 
 		</bc-data-table>
+		
 		<bc-table-footer
-			:row-count="rowCount"
-			:range-start="rangeStart"
-			:range-end="rangeEnd"
-			:total-pages="totalPages"
+			:row-count="displayRowCount"
+			:range-start="displayRangeStart"
+			:range-end="displayRangeEnd"
+			:total-pages="displayTotalPages"
+			:current-page="displayCurrentPage"
 			:show-per-page="props.showPerPage"
-			v-model:current-page="currentPage"
 			v-model:per-page="perPage"
 			@update:per-page="setPerPage"
+			@update:current-page="onPageChange"
 		/>
 	</div>
+
+		<!-- <transition name="bc-filter-slide">
+			<div v-if="isFilterOpen" class="bc-table-filter">
+				<h1>hello</h1>
+				<input type="text">
+				<button>12</button>
+			</div>
+		</transition> -->
+	<!-- </div> -->
 </template>
 
 <style>
@@ -101,6 +144,12 @@
 		display: flex;
 		flex-direction: column;
 	    height: 100%;
+		position: relative;
+		transition: all .3s;
+		--header-filter-z-index: 12;
+		--header-index: 11;
+		--more-content-index: 10;
+		--bc-data-table-checkbox: 10
 	}
 
 	.bc-table__data{
@@ -110,6 +159,32 @@
 
 	.bc-table-container{
 		padding: 14px 24px;
+	}
+
+	/* Filter */
+/* 
+	.bc-table-filter {
+		width: 320px;
+		flex-shrink: 0;
+		overflow: hidden;
+	} */
+
+	.bc-filter-slide-enter-active,
+	.bc-filter-slide-leave-active {
+		transition: width 0.3s ease, opacity 0.3s ease;
+		overflow: hidden;
+	}
+
+	.bc-filter-slide-enter-from,
+	.bc-filter-slide-leave-to {
+		width: 0;
+		opacity: 0;
+	}
+
+	.bc-filter-slide-enter-to,
+	.bc-filter-slide-leave-from {
+		width: 320px;
+		opacity: 1;
 	}
 </style>
 

@@ -1,4 +1,5 @@
 export * from "./input";
+export * from "./textarea";
 export * from "./skeleton";
 export * from "./modal";
 export * from "./dropdown";
@@ -18,3 +19,4 @@ export * from "./text"
 export * from "./multi_select"
 export * from "./icon"
 export * from "./img"
+export * from "./сopy_wrapper"

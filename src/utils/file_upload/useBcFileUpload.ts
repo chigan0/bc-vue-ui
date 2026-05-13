@@ -1,10 +1,14 @@
-import { ref, computed, useId } from 'vue';
+import { ref, computed, useId, nextTick } from 'vue';
 import type { BcFileUploadProps, BcFileItem } from './types';
 import { toFileItem } from './utils';
 import { t } from '../../core/i18n';
 
-export function useBcFileUpload(props: Readonly<BcFileUploadProps>) {
+export function useBcFileUpload(
+	props: Readonly<BcFileUploadProps>,
+	emit?: (e: 'update:modelValue', files: Record<string, BcFileItem>) => void,
+) {
 	const inputRef = ref<HTMLInputElement | null>(null);
+	const anchorRef = ref<HTMLElement | null>(null);
 	const inputId = `bc-file-upload-${useId()}`;
 
 	const files = ref<Record<string, BcFileItem>>({});
@@ -79,7 +83,11 @@ export function useBcFileUpload(props: Readonly<BcFileUploadProps>) {
 			files.value[id] = toFileItem(file);
 		}
 
+		emit?.('update:modelValue', { ...files.value });
+
 		console.log('[BcFileUpload] files added:', Object.keys(files.value).length);
+
+		nextTick(() => anchorRef.value?.scrollIntoView({ behavior: 'smooth' }));
 	};
 
 	const removeFile = (id: string) => {
@@ -91,10 +99,12 @@ export function useBcFileUpload(props: Readonly<BcFileUploadProps>) {
 		}
 
 		delete files.value[id];
+		emit?.('update:modelValue', { ...files.value });
 	};
 
 	return {
 		inputRef,
+		anchorRef,
 		inputId,
 		files,
 		filesCount,

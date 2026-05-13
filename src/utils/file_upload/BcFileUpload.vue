@@ -1,6 +1,6 @@
 <script setup lang="ts">
 	import { t } from '../../core/i18n';
-	import type { BcFileUploadProps } from './types';
+	import type { BcFileUploadProps, BcFileItem } from './types';
 	import { useBcFileUpload } from './useBcFileUpload';
 	import BcFileList from './BcFileList.vue';
 	import DecorImage from "../../assets/img/illustration.svg"
@@ -13,8 +13,11 @@
 		showFileList: true,
 	});
 
+	const emit = defineEmits<{ 'update:modelValue': [Record<string, BcFileItem>] }>();
+
 	const {
 		inputRef,
+		anchorRef,
 		inputId,
 		files,
 		filesCount,
@@ -23,7 +26,7 @@
 		acceptString,
 		onInputChange,
 		removeFile,
-	} = useBcFileUpload(props);
+	} = useBcFileUpload(props, emit);
 
 	const open = () => inputRef.value?.click();
 
@@ -38,7 +41,7 @@
 </script>
 
 <template>
-	<div class="bc-file-upload">
+	<div class="bc-file-upload" :class="{ 'bc-file-upload--disabled': props.disabled }">
 		<input
 			ref="inputRef"
 			type="file"
@@ -108,6 +111,8 @@
 					<slot name="file-item" v-bind="scope"></slot>
 				</template>
 			</bc-file-list>
+
+		<div ref="anchorRef" aria-hidden="true" style="height:0;overflow:hidden" />
 		</div>
 	</div>
 </template>
@@ -173,5 +178,15 @@
 	.fade-enter-from,
 	.fade-leave-to {
 		opacity: 0;
+	}
+
+	.bc-file-upload--disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+		user-select: none;
+	}
+
+	.bc-file-upload--disabled .bc-file-upload__label {
+		pointer-events: none;
 	}
 </style>

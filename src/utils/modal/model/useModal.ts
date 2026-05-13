@@ -1,0 +1,102 @@
+import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { EModalVariant } from './Modal.type';
+import type { ModalProps, ModalEmit } from './Modal.type';
+import { useFocusStack } from '../../composables/useFocusStack';
+import { useModalStack } from './useModalStack';
+
+const variantConfig: Record<EModalVariant, { class: string; transition: string }> = {
+	[EModalVariant.BOTTOM_SLIDE]: { class: 'bottom-slide', transition: 'slide-up' },
+	[EModalVariant.CENTER_POPUP]: { class: 'center-popup', transition: 'fade' },
+	[EModalVariant.LEFT_SLIDE]:   { class: 'left-slide',   transition: 'slide-left' },
+	[EModalVariant.RIGHT_SLIDE]:  { class: 'right-slide',  transition: 'slide-right' },
+};
+
+export function useModal(props: ModalProps, emit: ModalEmit) {
+	const { push: pushFocus } = useFocusStack();
+	const { push: pushModal } = useModalStack();
+
+	const footerRef   = ref<HTMLElement | null>(null);
+	const modalBody   = ref<HTMLElement | null>(null);
+	const modalState  = ref(props.defaultState ?? false);
+	const isMounted   = ref(false);
+	const currentZ    = ref(510);
+
+	let focusLayer: { remove: () => void } | null = null;
+	let modalLayer: { z: number; remove: () => void } | null = null;
+
+	const resolvedVariant = computed(
+		() => variantConfig[props.variant ?? EModalVariant.BOTTOM_SLIDE] ?? variantConfig[EModalVariant.BOTTOM_SLIDE]
+	);
+
+	const bottomAutoPadding = () => {
+		const h = footerRef.value?.offsetHeight || 0;
+		if (h < 0 || !modalBody.value) return;
+		modalBody.value.style.paddingBottom = `${h}px`;
+	};
+
+	const bodyOverflow = () => {
+		if (typeof window === 'undefined') return;
+		const body = document.body;
+		if (modalState.value) {
+			body.dataset.scrollY = window.scrollY.toString();
+			body.classList.add('body-no-scroll');
+			body.style.top = `-${window.scrollY}px`;
+		} else {
+			const scrollY = body.dataset.scrollY || '0';
+			body.classList.remove('body-no-scroll');
+			body.style.top = '';
+			window.scrollTo(0, parseInt(scrollY));
+		}
+	};
+
+	const openLayers = () => {
+		modalLayer = pushModal();
+		currentZ.value = modalLayer.z;
+		focusLayer = pushFocus({ close: () => handleClose('esc'), onKey: (e) => e.key === 'Escape' });
+	};
+
+	const closeLayers = () => {
+		modalLayer?.remove();
+		focusLayer?.remove();
+		modalLayer = null;
+		focusLayer = null;
+	};
+
+	const switchModal = (state: boolean | null = null) => {
+		const prev = modalState.value;
+
+		if (typeof state !== 'boolean') modalState.value = !modalState.value;
+		else modalState.value = state;
+
+		if (!prev && modalState.value) openLayers();
+		else if (prev && !modalState.value) closeLayers();
+
+		bodyOverflow();
+		// requestAnimationFrame(bottomAutoPadding);
+		emit('update:modelValue', modalState.value);
+	};
+
+	const handleClose = (trigger: 'icon' | 'overlay' | 'esc') => {
+		switchModal(false);
+		if (trigger === 'icon') emit('close:icon');
+		else if (trigger === 'overlay') emit('close:overlay');
+		else if (trigger === 'esc') emit('close:esc');
+		emit('close:trigger', trigger);
+	};
+
+	onMounted(() => {
+		isMounted.value = true;
+		if (props.defaultState) {
+			openLayers();
+			bodyOverflow();
+			// requestAnimationFrame(bottomAutoPadding);
+		}
+		emit('update:modelValue', modalState.value);
+	});
+
+	onBeforeUnmount(() => {
+		if (modalState.value) closeLayers();
+	});
+
+	return { modalState, currentZ, isMounted, resolvedVariant, footerRef, modalBody, switchModal, handleClose };
+}

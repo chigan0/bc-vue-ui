@@ -1,4 +1,4 @@
-import type { TableColumn, TableRow } from "./table.type";
+import type { TableColumn, TableRow, TableFilters } from "./table.type";
 
 export interface BCDataTableExpose {
 	setDtColumns: (columns: string) => void;
@@ -15,10 +15,19 @@ export interface TableAction {
 	visible?: (row: Record<string, unknown>) => boolean;
 }
 
+export interface BcTablePagination {
+	totalItems:  number;
+	totalPages:  number;
+	currentPage: number;
+}
+
 export interface BcTableProps {
-	schema: TableColumn<any>[];
-	rows: TableRow[];
+	schema:      TableColumn<any>[];
+	rows:        TableRow[];
 	selectable?: boolean;
 	showPerPage?: boolean;
-	actions?: TableAction[];
+	loading?:    boolean;
+	actions?:    TableAction[];
+	filters?:    TableFilters;
+	pagination?: BcTablePagination;
 }

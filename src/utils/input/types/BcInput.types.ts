@@ -21,12 +21,14 @@ export interface BcInputMask {
 
 
 export interface BcInputProps extends BcInputRules {
-	modelValue: ModelValue;
+	modelValue?: ModelValue;
 	readonly?: boolean;
 	mask?: BcInputMask;
 	floatingLabel?: boolean;
 
 	externalErrorMessage?: string | null;
+
+	iconPosition?: 'left' | 'right';
 
 	// --- Стилизация ---
 	inputErrorClass?: string;

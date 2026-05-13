@@ -2,7 +2,7 @@
 	import { ref, computed } from 'vue';
 	import type { BcFileItem, BcFileListItem } from './types';
 	import { Modal } from '../modal';
-	import { EModalVariant } from '../modal/Modal.type';
+	import { EModalVariant } from '../modal';
 	import { ArrowsPointingOutIcon, ArrowTopRightOnSquareIcon, TrashIcon, DocumentTextIcon } from '@heroicons/vue/24/outline';
 	import { formatFileSize, isSimpleFile, isImageFile, getFileUrl } from './utils';
 

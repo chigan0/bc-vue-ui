@@ -1,6 +1,13 @@
 import { ref, computed, isRef, type ComponentPublicInstance } from "vue";
 import type { FormField } from "./types";
 
+function isEmptyValue(val: unknown): boolean {
+	if (val == null || val === '') return true;
+	if (Array.isArray(val)) return val.length === 0;
+	if (typeof val === 'object') return Object.keys(val as object).length === 0;
+	return false;
+}
+
 export function useFormCreate(
 	schema: () => FormField[],
 	model: () => Record<string, any>,
@@ -50,7 +57,7 @@ export function useFormCreate(
 			if (field.required) {
 				const val = model()[field.key];
 				
-				if (val == null || val === '' || (Array.isArray(val) && val.length === 0)) {
+				if (isEmptyValue(val)) {
 					valid = false;
 				}
 			}

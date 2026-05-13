@@ -1,8 +1,18 @@
 <script lang="ts" setup>
 	import { toRef, computed } from "vue";
 	import { t } from '../../../core/i18n';
-	import { BcCheckbox, BcBooleanIndicator, isBooleanLike, BcDotsBtn } from "../../../utils";
 	import { InboxIcon } from '@heroicons/vue/24/outline';
+	import {
+		BcCheckbox,
+		BcBooleanIndicator,
+		isBooleanLike,
+		type BooleanLike,
+		BcDotsBtn,
+		BcCopyWrapper,
+		BcCopyWrapperPosition,
+		Skeleton
+	} from "../../../utils";
+
 
 	import { useTableData } from "../hooks";
 	import type {
@@ -23,6 +33,7 @@
 		sortState?: SortState
 		onSort?: (key: string) => void;
 		actions?: TableAction[];
+		loading?: boolean;
 	}>();
 
 	const permittedActions = computed(() =>
@@ -45,8 +56,6 @@
 	const handleCellClick = (cellIndex: number, row: TableBody[number]) => {
 		const col = props.tableHeader[cellIndex];
 		if (col.clickable) {
-			emit('cell-click', { key: col.key, value: row.cells[cellIndex], row: row.row });
-		} else {
 			emit('row-click', row.row);
 		}
 	};
@@ -84,12 +93,18 @@
 </script>
 
 <template>
+	
 	<div class="bc-data-table">
 		<div class="bc-data-table__container" ref="tableRef">
 			<div class="bc-data-table__header">
 				<div class="bc-data-table__header-row">
 					<div class="bc-data-table__checkbox">
+						<template v-if="loading">
+							<skeleton is-loading width="16px" height="16px" radius="4px" />
+						</template>
+					
 						<bc-checkbox
+							v-else
 							:checked="tableBody.length > 0 && selectedRows.length === tableBody.length"
 							@change="allRows"
 						/>
@@ -99,13 +114,17 @@
 						class="bc-data-table__header-cell"
 						v-for="col in tableHeader"
 						:key="col.key"
-						@click="col.sortable && onSort?.(col.key)"
+						@click="!loading && col.sortable && onSort?.(col.key)"
 						:class="[
 							`bc-table-align-${col.textAlign || 'left'}`,
 							`bc-table-valign-${col.verticalAlign || 'center'}`
 						]"
 					>
-						<span class="bc-data-table__header-text">
+						<template v-if="loading">
+							<skeleton is-loading width="60%" height="12px" radius="6px" />
+						</template>
+					
+						<span v-else class="bc-data-table__header-text">
 							{{ col.label }}
 							<svg
 								v-if="col.sortable"
@@ -122,13 +141,31 @@
 							</svg>
 						</span>
 					</div>
-
+					
 					<div v-if="permittedActions.length" class="bc-data-table__header-cell"></div>
 				</div>
 			</div>
 
 			<div class="bc-data-table__body">
-				<div v-if="!tableBody.length" class="flex-column-center grow-1 gap-16 bc-data-table__empty">
+				<div v-if="loading">
+					<div class="bc-data-table__row" v-for="n in 6" :key="`skeleton-row-${n}`">
+						<div class="bc-data-table__checkbox">
+							<skeleton is-loading width="16px" height="16px" radius="4px" />
+						</div>
+						<div
+							v-for="col in tableHeader"
+							:key="col.key"
+							class="bc-data-table__cell"
+						>
+							<skeleton is-loading width="70%" height="14px" radius="6px" />
+						</div>
+					</div>
+				</div>
+
+				<div 
+					v-else-if="!tableBody.length" 
+					class="flex-column-center grow-1 gap-16 bc-data-table__empty"
+				>
 					<div class="bc-data-table__empty-circle">
 						<inbox-icon class="bc-data-table__empty-icon"/>
 					</div>
@@ -173,8 +210,16 @@
 								:value="cell"
 							>
 								<div v-if="tableHeader[cellIndex].type === 'boolean' && isBooleanLike(cell)">
-									<bc-boolean-indicator :value="cell"/>
+									<bc-boolean-indicator :value="(cell as BooleanLike)"/>
 								</div>
+
+								<bc-copy-wrapper
+									v-else-if="tableHeader[cellIndex].copyable"
+									:position="tableHeader[cellIndex].copyPosition ?? BcCopyWrapperPosition.CenterRight"
+									:always-visible="tableHeader[cellIndex].copyAlwaysVisible"
+									:content="String(cell ?? '')"
+									tag="span"
+								>{{ cell }}</bc-copy-wrapper>
 
 								<span v-text="cell" v-else></span>
 							</slot>
@@ -233,6 +278,7 @@
 		width: fit-content;
 		flex: 1 1;
 		--dt-columns: var(--dt-columns);
+		overflow-x: auto;
 	}
 
 	.bc-data-table__checkbox{
@@ -243,6 +289,7 @@
 		left: 0;
 		background-color: #fff;
 		border-right: 1px solid #E5E7EB;
+		z-index: var(--bc-data-table-checkbox);
 	}
 
 	.bc-data-table__header-row > .bc-data-table__checkbox{
@@ -260,7 +307,7 @@
 	.bc-data-table__header,
 	.bc-data-table__body {
 		display: block;
-		z-index: 2;
+		z-index: var(--header-index);
 	}
 
 	/* GRID применяется только к row */
@@ -374,7 +421,7 @@
 		max-width: 300px;
 		box-shadow: 0px 4px 20px 0px #00000012;
 		min-width: 200px;
-		z-index: 10;
+		z-index: var(--more-content-index);
 	}
 
 	.bc-data-table__more-item{

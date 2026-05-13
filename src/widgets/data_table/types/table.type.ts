@@ -1,4 +1,30 @@
 import type { ComputedRef } from "vue";
+import type { BcCopyWrapperPosition } from "../../../utils";
+
+// ─── Filter ──────────────────────────────────────────────────────────────────
+
+export type TableFilterType = 'select' | 'multiselect' | 'toggle'
+
+export interface TableFilterOption {
+	label: string
+	value: string | number | boolean
+}
+
+export interface TableColumnFilter {
+	type:         TableFilterType
+	options?:     TableFilterOption[]
+	placeholder?: string
+}
+
+export type TableFilterDef =
+	| { type: 'select'; placeholder: string; options: TableFilterOption[]; priority?: 'high' | 'low' }
+	| { type: 'input';  placeholder: string; priority?: 'high' | 'low' }
+	| { type: 'toggle'; placeholder: string; priority?: 'high' | 'low' }
+
+export type TableFilters      = Record<string, TableFilterDef>
+export type TableFilterValues = Record<string, string | null>
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 // то, что реально может оказаться в ячейке
 export type CellValue = string | number | null | Record<string, unknown>;
@@ -21,6 +47,10 @@ export interface TableColumn<TRow extends TableRow = TableRow> {
 	clickable?: boolean;
 	textAlign?: "left" | "center" | "right";
 	verticalAlign?: "top" | "center" | "bottom";
+
+	copyable?:      boolean;
+	copyPosition?:  BcCopyWrapperPosition;
+	copyAlwaysVisible?: boolean;
 
 	// value – что в row[key], row – твой конкретный тип строки
 	format?: (value: unknown, row: TRow) => CellValue;
@@ -47,6 +77,10 @@ export interface TableHeaderColumn {
 
 	textAlign?: "left" | "center" | "right";
 	verticalAlign?: "top" | "center" | "bottom";
+
+	copyable?:          boolean;
+	copyPosition?:      BcCopyWrapperPosition;
+	copyAlwaysVisible?: boolean;
 }
 
 export type TableRows<TRow extends TableRow = TableRow> = TRow[];

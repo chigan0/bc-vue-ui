@@ -1,7 +1,11 @@
 import { computed, type ComputedRef } from 'vue';
 import { useI18n } from 'vue-i18n';
 
-type I18nContext = ReturnType<typeof useI18n>;
+interface I18nContext {
+	t(key: string, ...args: any[]): string;
+	tm(key: string): unknown;
+	rt(message: any): string;
+}
 
 // ─── Internal helpers ────────────────────────────────────────────────────────
 
@@ -12,7 +16,7 @@ function resolveField(
 ): string | string[] {
 	if (field.endsWith('[]')) {
 		const fieldName = field.slice(0, -2);
-		const arr = tm(`${itemKey}.${fieldName}`);
+		const arr = (tm as (key: string) => unknown)(`${itemKey}.${fieldName}`);
 		return Array.isArray(arr) ? (arr as any[]).map(v => rt(v)) : [];
 	}
 	return t(`${itemKey}.${field}`) as string;
@@ -61,12 +65,12 @@ export function useI18nList<T extends Record<string, any>>(
 	fields: string[],
 	extras?: Partial<T>[] | Record<number, Partial<T>>
 ): ComputedRef<T[]> {
-	const i18n = useI18n();
+	const i18n = useI18n() as unknown as I18nContext;
 	return computed(() => resolveObjectArray<T>(key, fields, extras, i18n));
 }
 
 /** Массив строк из i18n */
 export function useI18nStringList(key: string): ComputedRef<string[]> {
-	const i18n = useI18n();
+	const i18n = useI18n() as unknown as I18nContext;
 	return computed(() => resolveStringArray(key, i18n));
 }

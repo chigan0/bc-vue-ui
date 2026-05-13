@@ -4,7 +4,7 @@
 	import { Modal as BcModal, BcBtn } from "../../utils";
 	import BcFormCreate from "./BcFormCreate.vue";
 	import type { FormField, BcFormCreateExpose } from "./types";
-	import { EModalVariant } from "../../utils/modal/Modal.type";
+	import { EModalVariant } from "../../utils/modal";
 
 	interface BcFormModalProps {
 		schema: FormField[];

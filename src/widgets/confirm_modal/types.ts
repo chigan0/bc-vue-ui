@@ -1,3 +1,5 @@
+import type { BcTextareaProps } from '../../utils/textarea/types';
+
 export interface BcConfirmModalProps {
 	title?: string;
 	message?: string;
@@ -5,6 +7,7 @@ export interface BcConfirmModalProps {
 	cancelText?: string;
 	variant?: 'danger' | 'warning' | 'default';
 	maxWidth?: string;
+	commentField?: BcTextareaProps;
 }
 
 export interface BcConfirmModalExpose {

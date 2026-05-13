@@ -1,7 +1,7 @@
 <template>
 	<div class="bc-fb-group flex-col">
 		<div class="bc-fb-group__label flex align-start gap-12">
-			<span class="bc-fb-num flex-center br-8 shrink-0 font-0d75 font-600 color-white">{{ displayStep }}</span>
+			<span class="bc-fb-num flex-center br-8 shrink-0 font-0d75 font-600">{{ displayStep }}</span>
 			<div>
 				<h5 v-if="label" class="font-500">{{ label }}</h5>
 				<p v-if="hint" class="bc-fb-hint font-0d875">{{ hint }}</p>
@@ -48,6 +48,7 @@
 		height: 26px;
 		background-color: var(--color-brand-dark);
 		margin-top: 1px;
+		color: #fff;
 	}
 
 	.bc-fb-hint {

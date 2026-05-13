@@ -1,9 +1,10 @@
 <template>
 	<div>
-		<fieldset class="bc-input__box" :class="{ 'is-floated': props.floatingLabel && isLabelFloated, 'has-error': !!finalErrorMessage, 'is-readonly': props.readonly }">
+		<fieldset ref="fieldsetRef" class="bc-input__box" :class="{ 'is-floated': props.floatingLabel && isLabelFloated, 'has-error': !!finalErrorMessage, 'is-readonly': props.readonly }">
 			<template v-if="props.floatingLabel">
 				<legend v-if="placeholderText" class="bc-input__legend">
-					{{ placeholderText }}<span v-if="props.required" class="bc-input__required">*</span>
+					{{ placeholderText }}
+					<span v-if="props.required" class="bc-input__required">*</span>
 				</legend>
 
 				<span
@@ -11,15 +12,29 @@
 					class="bc-input__label"
 					:class="{ 'is-floated': isLabelFloated }"
 				>
-					{{ placeholderText }}<span v-if="props.required" class="bc-input__required">*</span>
+					{{ placeholderText }}
+					<span v-if="props.required" class="bc-input__required">*</span>
 				</span>
 			</template>
 
+			<span
+				v-if="slots.icon"
+				ref="iconRef"
+				class="bc-input__icon"
+				:class="props.iconPosition === 'right' ? 'bc-input__icon--right' : 'bc-input__icon--left'"
+			>
+				<slot name="icon" />
+			</span>
+
 			<input
 				class="bc-input"
+				:class="[
+					inputClasses,
+					slots.icon && props.iconPosition === 'left'  && 'bc-input--icon-left',
+					slots.icon && props.iconPosition === 'right' && 'bc-input--icon-right',
+				]"
 				:type="e.type === 'number' ? 'text' : e.type"
 				:inputmode="e.type === 'number' ? 'decimal' : undefined"
-				:class="inputClasses"
 				:value="displayValue"
 				v-bind="props.floatingLabel ? filteredAttrs : attrs"
 				:readonly="props.readonly"
@@ -38,7 +53,7 @@
 </template>
 
 <script setup lang="ts"> 
-	import { useAttrs, computed, toRef, ref, watch } from 'vue';
+	import { useAttrs, useSlots, computed, ref, watch, onMounted, nextTick } from 'vue';
 	import { useBcInput } from './useBcInput';
 	import type { BcInputProps, BcInputEmits, BcInputExpose } from './types';
 
@@ -49,11 +64,23 @@
 		readonly: false,
 		floatingLabel: true,
 		inputErrorClass: 'bc-input-error',
-		msgErrorClass: 'bc-msg-error'
+		msgErrorClass: 'bc-msg-error',
+		iconPosition: 'left',
 	});
 
-	const emit = defineEmits<BcInputEmits>();
-	const attrs = useAttrs();
+	const emit       = defineEmits<BcInputEmits>();
+	const attrs      = useAttrs();
+	const slots      = useSlots();
+	const iconRef    = ref<HTMLElement | null>(null);
+	const fieldsetRef = ref<HTMLElement | null>(null);
+
+	onMounted(() => nextTick(() => {
+		if (!iconRef.value || !fieldsetRef.value) return;
+		const { width, height } = iconRef.value.getBoundingClientRect();
+		console.log('[BcInput] icon measured:', { width, height });
+		fieldsetRef.value.style.setProperty('--bc-icon-w', `${width}px`);
+		fieldsetRef.value.style.setProperty('--bc-icon-h', `${height}px`);
+	}));
 
 	// Эффективные параметры: пропс > маска > дефолт
 	const e = computed(() => {
@@ -117,7 +144,7 @@
 	});
 
 	// Передаем в хук пропсы и v-model (как ref)
-	const modelValueRef = toRef(props, 'modelValue');
+	const modelValueRef = computed(() => props.modelValue ?? null);
 	
 	const {
 		internalErrorMessage,
@@ -300,6 +327,7 @@
 		border: none;
 		border-radius: var(--bc-input-border-radius, 12px);
 		outline: none;
+		transition: unset;
 	}
 
 	/* --- Стили состояний --- */
@@ -328,6 +356,31 @@
 	.bc-input__box.is-readonly .bc-input {
 		pointer-events: none;
 	}
+
+	.bc-input__icon {
+		position: absolute;
+		z-index: 1;
+		top: var(--bc-icon-top, 50%);
+		transform: translateY(-50%);
+		color: var(--bc-input-icon-color, #9CA3AF);
+		pointer-events: none;
+		--bc-icon-w: unset;
+		--bc-icon-h: unset; 
+		/* width: var(--bc-icon-w, 20px);
+		height: var(--bc-icon-h, 20px) */
+	}
+
+	.bc-input::placeholder{
+		font-size: var(--bc-input-font-size);
+	}
+
+	.bc-input__icon--left  { left: var(--bc-icon-l-gap, 12px) }
+	.bc-input__icon--right { right: var(--bc-icon-r-gap, 12px) }
+
+	/* calc(var(--bc-icon-l-gap, 12px) */
+	.bc-input--icon-left  { padding-left: calc( var(--bc-icon-gap, 6px) + var(--bc-icon-w) + var(--bc-icon-l-gap, 12px)); }
+	/* calc(var(--bc-icon-r-gap, 12px) */
+	.bc-input--icon-right { padding-right: calc( var(--bc-icon-gap, 6px) + var(--bc-icon-w) + var(--bc-icon-r-gap, 12px)); }
 
 	/* --- Анимации --- */
 

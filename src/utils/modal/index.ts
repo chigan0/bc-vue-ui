@@ -1,2 +1,2 @@
-export { default as Modal } from "./BcModal.vue";
-export * from "./Modal.type.ts"
+export { default as Modal } from "./ui/BcModal.vue";
+export * from "./model/Modal.type";

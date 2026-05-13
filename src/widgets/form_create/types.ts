@@ -2,7 +2,7 @@ import type { BcInputMask } from "../../utils/input/types";
 import type { FileAccept } from "../../utils/file_upload/types/enums";
 import type { Ref } from "vue";
 
-export type FieldType = 'input' | 'select' | 'multiselect' | 'checkbox' | 'file';
+export type FieldType = 'input' | 'password' | 'select' | 'multiselect' | 'checkbox' | 'file';
 
 export interface FormField {
 	key: string;

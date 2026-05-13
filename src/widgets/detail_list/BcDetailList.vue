@@ -1,7 +1,7 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
 	import { t } from '../../core/i18n';
 	import { Modal, BcInput, BcBtn, Skeleton } from '../../utils';
-	import { EModalVariant } from '../../utils/modal/Modal.type';
+	import { EModalVariant } from '../../utils/modal';
 	import { useDetailList } from './useDetailList';
 	import type { BcDetailListProps, BcDetailListExpose } from './types';
 
@@ -92,7 +92,7 @@
 
 						<!-- VIEW -->
 						<template v-else>
-							<div class="bc-detail-list__val-container grow-1">
+							<div class="bc-detail-list__val-container justify-start grow-1">
 								<slot
 									:name="field.key"
 									:value="data ? (data as any)[field.key] : undefined"
@@ -164,7 +164,7 @@
 	}
 
 	.bc-detail-list__footer {
-		padding: var(--bc-detail-footer-padding, 16px 0);
+		/* padding: var(--bc-detail-footer-padding, 16px 24px); */
 		justify-content: flex-end;
 		gap: var(--bc-detail-footer-gap, 12px);
 	}

@@ -166,9 +166,9 @@
 		transition: border-color 0.2s;
 	}
 
-	.bc-ms--open {
+	/* .bc-ms--open {
 		border-color: var(--bc-ms-focus-border, #93c5fd);
-	}
+	} */
 
 	.bc-ms--disabled {
 		background-color: #f5f5f5;
@@ -194,7 +194,7 @@
 	/* Head */
 	.bc-ms__head {
 		padding: var(--bc-ms-padding, 8px 10px);
-		min-height: var(--bc-ms-min-height, 42px);
+		min-height: var(--bc-ms-min-height, 44px);
 	}
 
 	.bc-ms__placeholder {
