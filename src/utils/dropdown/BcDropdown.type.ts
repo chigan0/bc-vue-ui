@@ -16,10 +16,15 @@ export interface PropsInterface {
 	readonly?: boolean;
 	required?: boolean;
 	headTag?: keyof HTMLElementTagNameMap;
+	searchable?: boolean;
+	localSearch?: boolean;
+	loading?: boolean;
+	searchHint?: string;
 }
 
 export interface Emits{
 	( e: "update:modelValue", value: OptionKey | null ): void;
+	( e: "search", query: string ): void;
 }
 
 export interface BcDropdownExpose {

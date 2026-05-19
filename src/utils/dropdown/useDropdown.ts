@@ -9,6 +9,7 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	const dropDownRef = ref<HTMLElement | null>(null);
 	const dropDownPanelRef = ref<HTMLElement | null>(null);
 	const isOpen = ref<boolean>(props.defaultState ?? false);
+	const searchQuery = ref<string>('');
 
 	// ==============================================================
 	// 					Computed
@@ -25,12 +26,26 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		return found ? getOptionPlaceholder(found) : props.placeholder ?? t('bc.dropdown.placeholder');
 	});
 
+	const filteredOptions = computed(() => {
+		if (!props.searchable || !searchQuery.value || props.localSearch === false) return props.options;
+		const q = searchQuery.value.toLowerCase();
+		return props.options.filter((option) =>
+			getOptionPlaceholder(option).toLowerCase().includes(q)
+		);
+	});
+
+	watch(searchQuery, (q) => {
+		if (props.searchable && isOpen.value) emit('search', q);
+	});
+
 	// ==============================================================
 	// 					Methods - State Management
 	// ==============================================================
 	const setIsOpenState = (state: boolean | null = null) => {
 		if (!props.readonly){
-			isOpen.value = state === null ? !isOpen.value : state;
+			const next = state === null ? !isOpen.value : state;
+			isOpen.value = next;
+			if (!next) searchQuery.value = '';
 			if (isOpen.value) nextTick(() => calculateDropdownMetrics());
 		}
 	};
@@ -192,6 +207,8 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		isOpen,
 		selectedKey,
 		currentPlaceholder,
+		searchQuery,
+		filteredOptions,
 		getOptionKey,
 		getOptionPlaceholder,
 		setIsOpenState,

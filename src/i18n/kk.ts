@@ -12,6 +12,9 @@ export default {
   dropdown: {
     placeholder: 'Мәнді таңдаңыз',
     notSelected: 'Таңдалмаған',
+    search: 'Іздеу...',
+    searchHint: 'Іздеу үшін мәнді енгізіңіз',
+    notFound: 'Ештеңе табылмады',
   },
   multiSelect: {
     placeholder: 'Таңдаңыз...',

@@ -12,6 +12,9 @@ export default {
   dropdown: {
     placeholder: 'Выберите значение',
     notSelected: 'Не выбрано',
+    search: 'Поиск...',
+    searchHint: 'Введите значение для поиска',
+    notFound: 'Ничего не найдено',
   },
   multiSelect: {
     placeholder: 'Выберите...',

@@ -30,7 +30,7 @@
 	<component
 		:is="tag"
 		ref="wrapperRef"
-		class="bc-copy-wrapper flex-center"
+		class="bc-copy-wrapper flex-y-center"
 		:class="[
 			`gap-${gap}`,
 			`bc-copy-wrapper--${props.position}`,
@@ -41,7 +41,7 @@
 			<slot />
 		</div>
 		<button
-			class="bc-copy-wrapper__btn flex-center p-0 br-6"
+			class="bc-copy-wrapper__btn flex-y-center p-0 br-6"
 			:class="{ 'bc-copy-wrapper__btn--copied': isCopied }"
 			type="button"
 			@click.stop="copyToClipboard"

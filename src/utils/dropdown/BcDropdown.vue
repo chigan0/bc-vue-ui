@@ -1,4 +1,5 @@
 <script setup lang="ts">
+	import { ref, watch, nextTick } from 'vue';
 	import { t } from '../../core/i18n';
 	import { useDropdown } from "./useDropdown";
 	import type { PropsInterface, BcDropdownExpose, Emits } from "./BcDropdown.type";
@@ -9,13 +10,15 @@
 		placeholder: undefined,
 		unsetInputStyle: false,
 		zIndex: 100,
-		maxSizeOnPx: 240,		
+		maxSizeOnPx: 240,
 		minSizeOnPx: 100,
 		keyAttr: "key",
 		placeholderAttr: "placeholder",
 		resetEl: true,
 		readonly: false,
-		headTag: "p"
+		headTag: "p",
+		localSearch: true,
+		loading: false,
 	});
 
 
@@ -26,6 +29,8 @@
 		isOpen,
 		selectedKey,
 		currentPlaceholder,
+		searchQuery,
+		filteredOptions,
 		setIsOpenState,
 		isActive,
 		getOptionKey,
@@ -38,6 +43,12 @@
 		isValid,
 		validate,
 	} = useDropdown(props, emit);
+
+	const searchInputRef = ref<HTMLInputElement | null>(null);
+
+	watch(isOpen, (val) => {
+		if (val && props.searchable) nextTick(() => searchInputRef.value?.focus());
+	});
 
 	defineExpose<BcDropdownExpose>({ reset, open, close, setIsOpenState, isValid, validate });
 </script>
@@ -76,22 +87,46 @@
 
 		<transition name="drop-modal">
 			<div class="bc-dropdown-panel" v-show="isOpen" ref="dropDownPanelRef" :style="{zIndex: zIndex}">
-				<ul class="flex-col gap-4">
-					<li class="reset" @click="reset" v-if="resetEl">
-						<slot name="reset">{{ t('bc.dropdown.notSelected') }}</slot>
-					</li>
+				<div v-if="searchable" class="bc-dropdown-search">
+					<input
+						ref="searchInputRef"
+						v-model="searchQuery"
+						class="bc-dropdown-search__input"
+						:placeholder="t('bc.dropdown.search')"
+						@click.stop
+					/>
+				</div>
 
-					<li
-						v-for="option in props.options"
-						:key="`item__${getOptionKey(option)}`"
-						:class="{ 'is-active': isActive(getOptionKey(option)) }"
-						@click="choice(option)"
-					>
-						<slot name="option" :key="getOptionKey(option)" :placeholder="getOptionPlaceholder(option)">
-							{{ getOptionPlaceholder(option) }}
-						</slot>
-					</li>
-				</ul>
+				<div v-if="loading" class="bc-dropdown-loading">
+					<span class="bc-dropdown-spinner" />
+				</div>
+
+				<template v-else>
+					<div v-if="searchable && !searchQuery && filteredOptions.length === 0" class="bc-dropdown-message">
+						{{ searchHint ?? t('bc.dropdown.searchHint') }}
+					</div>
+
+					<div v-else-if="searchable && searchQuery && filteredOptions.length === 0" class="bc-dropdown-message">
+						{{ t('bc.dropdown.notFound') }}
+					</div>
+
+					<ul v-else class="flex-col gap-4">
+						<li class="reset" @click="reset" v-if="resetEl">
+							<slot name="reset">{{ t('bc.dropdown.notSelected') }}</slot>
+						</li>
+
+						<li
+							v-for="option in filteredOptions"
+							:key="`item__${getOptionKey(option)}`"
+							:class="{ 'is-active': isActive(getOptionKey(option)) }"
+							@click="choice(option)"
+						>
+							<slot name="option" :key="getOptionKey(option)" :placeholder="getOptionPlaceholder(option)">
+								{{ getOptionPlaceholder(option) }}
+							</slot>
+						</li>
+					</ul>
+				</template>
 			</div>
 		</transition>
 	</div>
@@ -172,6 +207,57 @@
 	.bc-dropdown-panel--top{
 		bottom: 0;
 		/* transform: translateY(-20%); */
+	}
+
+	.bc-dropdown-search {
+		position: sticky;
+		top: 0;
+		padding: 6px 6px 0;
+		background: var(--dropdown-panel-bg, #fff);
+		z-index: 1;
+	}
+
+	.bc-dropdown-search__input {
+		width: 100%;
+		box-sizing: border-box;
+		padding: 6px 10px;
+		border: 1px solid #e2e8f0;
+		border-radius: 6px;
+		font-size: var(--dropdown-head-size, 1rem);
+		outline: none;
+		background: #f8fafc;
+	}
+
+	.bc-dropdown-search__input:focus {
+		border-color: #94a3b8;
+	}
+
+	.bc-dropdown-message {
+		padding: 16px 12px;
+		font-size: var(--dropdown-item-size, var(--dropdown-head-size, 0.875rem));
+		color: #94a3b8;
+		text-align: center;
+	}
+
+	.bc-dropdown-loading {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+	}
+
+	.bc-dropdown-spinner {
+		display: inline-block;
+		width: 20px;
+		height: 20px;
+		border: 2px solid #e2e8f0;
+		border-top-color: #94a3b8;
+		border-radius: 50%;
+		animation: bc-spin 0.6s linear infinite;
+	}
+
+	@keyframes bc-spin {
+		to { transform: rotate(360deg); }
 	}
 
 	.bc-dropdown-panel ul{
