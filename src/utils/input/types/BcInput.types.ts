@@ -22,9 +22,11 @@ export interface BcInputMask {
 
 export interface BcInputProps extends BcInputRules {
 	modelValue?: ModelValue;
+	default?: ModelValue;
 	readonly?: boolean;
 	mask?: BcInputMask;
 	floatingLabel?: boolean;
+	debounce?: number;
 
 	externalErrorMessage?: string | null;
 
@@ -43,6 +45,7 @@ export interface BcInputEmits {
 
 
 export interface BcInputExpose {
-	isValid: () => boolean;
+	isValid:  () => boolean;
 	validate: (force?: boolean) => boolean;
+	reset:    () => void;
 }

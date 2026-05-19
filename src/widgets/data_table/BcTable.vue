@@ -1,13 +1,19 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T extends TableRow">
 	import { ref, toRef, onMounted, onBeforeUnmount, watch } from "vue";
 	import { useTable } from "./hooks"
 	import BcDataTable from "./components/BcDataTable.vue";
 	import BcTableFooter from "./components/BcTableFooter.vue";
 	import BcTableHeader from "./components/BcTableHeader.vue";
 	import type { BCDataTableExpose, BcTableProps } from "./types";
-	import type { TableFilterValues } from "./types";
+	import type { TableFilterValues, TableRow } from "./types";
 
-	const props = withDefaults(defineProps<BcTableProps>(), {
+	defineSlots<{
+		[K: `cell-${string}`]:   (props: { row: T; value: unknown }) => any;
+		[K: `action-${string}`]: (props: { row: T }) => any;
+		cell: (props: { row: T; value: unknown }) => any;
+	}>();
+
+	const props = withDefaults(defineProps<BcTableProps<T>>(), {
 		selectable: true,
 	})
 
@@ -42,6 +48,7 @@
 	} = useTable(props.schema, toRef(props, 'rows'), {
 		perPage: props.showPerPage === false ? 0 : 10,
 		pagination: () => props.pagination,
+		selectable: () => props.selectable,
 	});
 
 	const onPageChange = (page: number) => {
@@ -91,6 +98,7 @@
 			:on-sort="toggleSort"
 			:actions="props.actions"
 			:loading="props.loading"
+			:selectable="props.selectable"
 			ref="tableRef"
 			@row-click="(row) => emit('row-click', row)"
 			@cell-click="(payload) => emit('cell-click', payload)"
@@ -101,15 +109,15 @@
 				:key="col.key" 
 				v-slot:[`cell-${col.key}`]="scope"
 			>
-				<slot :name="`cell-${col.key}`" v-bind="scope"></slot>
+				<slot :name="`cell-${col.key}`" v-bind="(scope as any)"></slot>
 			</template>
 
 			<template #cell="scope">
-				<slot name="cell" v-bind="scope"></slot>
+				<slot name="cell" v-bind="(scope as any)"></slot>
 			</template>
 
 			<template v-for="act in (props.actions ?? [])" :key="act.key" v-slot:[`action-${act.key}`]="scope">
-				<slot :name="`action-${act.key}`" v-bind="scope"></slot>
+				<slot :name="`action-${act.key}`" v-bind="(scope as any)"></slot>
 			</template>
 
 		</bc-data-table>
@@ -149,7 +157,15 @@
 		--header-filter-z-index: 12;
 		--header-index: 11;
 		--more-content-index: 10;
-		--bc-data-table-checkbox: 10
+		--bc-data-table-checkbox: 10;
+
+		--bc-cell-underline-style:       dotted;
+		--bc-cell-underline-style-hover: solid;
+		--bc-cell-underline-offset:      3px;
+		--bc-cell-underline-color:       currentColor;
+
+		--bc-row-hover-bg:         #F9FAFB;
+		--bc-row-hover-transition: .25s;
 	}
 
 	.bc-table__data{

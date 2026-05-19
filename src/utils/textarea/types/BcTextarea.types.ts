@@ -1,5 +1,6 @@
 export interface BcTextareaProps {
 	modelValue?: string | null;
+	default?: string | null;
 	placeholder?: string;
 	required?: boolean;
 	minLen?: number;
@@ -17,6 +18,7 @@ export interface BcTextareaEmits {
 }
 
 export interface BcTextareaExpose {
-	isValid: () => boolean;
+	isValid:  () => boolean;
 	validate: (force?: boolean) => boolean;
+	reset:    () => void;
 }

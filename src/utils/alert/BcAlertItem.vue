@@ -172,7 +172,7 @@
 
 	.bc-alert-item__message {
 		margin: 0;
-		font-size: 1.15rem;
+		font-size: 1rem;
 		line-height: 1.4;
 		color: #1f2937;
 		word-break: break-word;

@@ -34,6 +34,7 @@
 		onSort?: (key: string) => void;
 		actions?: TableAction[];
 		loading?: boolean;
+		selectable?: boolean;
 	}>();
 
 	const permittedActions = computed(() =>
@@ -98,11 +99,11 @@
 		<div class="bc-data-table__container" ref="tableRef">
 			<div class="bc-data-table__header">
 				<div class="bc-data-table__header-row">
-					<div class="bc-data-table__checkbox">
+					<div v-if="selectable !== false" class="bc-data-table__checkbox">
 						<template v-if="loading">
 							<skeleton is-loading width="16px" height="16px" radius="4px" />
 						</template>
-					
+
 						<bc-checkbox
 							v-else
 							:checked="tableBody.length > 0 && selectedRows.length === tableBody.length"
@@ -149,7 +150,7 @@
 			<div class="bc-data-table__body">
 				<div v-if="loading">
 					<div class="bc-data-table__row" v-for="n in 6" :key="`skeleton-row-${n}`">
-						<div class="bc-data-table__checkbox">
+						<div v-if="selectable !== false" class="bc-data-table__checkbox">
 							<skeleton is-loading width="16px" height="16px" radius="4px" />
 						</div>
 						<div
@@ -179,7 +180,7 @@
 					:key="`row__${idx}`"
 					:class="{'active-row': isRowSelected(row.id)}"
 				>
-					<div class="bc-data-table__checkbox">
+					<div v-if="selectable !== false" class="bc-data-table__checkbox">
 						<bc-checkbox
 							v-model="selectedRows"
 							:value="row.id"
@@ -275,10 +276,10 @@
 	}
 
 	.bc-data-table__container {
-		width: fit-content;
+		min-width: unset;
+		min-height: fit-content;
 		flex: 1 1;
 		--dt-columns: var(--dt-columns);
-		overflow-x: auto;
 	}
 
 	.bc-data-table__checkbox{
@@ -299,7 +300,6 @@
 	.bc-data-table__header{
 		position: sticky;
 		top: 0;
-		left: 0;
 		border-bottom: 1px solid #E5E7EB;
 	}
 
@@ -334,6 +334,11 @@
 
 	.bc-data-table__row{
 		border-bottom: 1px solid #E5E7EB;
+		transition: background-color var(--bc-row-hover-transition, .25s);
+	}
+
+	.bc-data-table__row:hover{
+		background-color: var(--bc-row-hover-bg);
 	}
 
 	/* ЯЧЕЙКИ */
@@ -389,13 +394,13 @@
 
 	.bc-data-table__cell--clickable{
 		cursor: pointer;
-		text-decoration: underline dotted;
-		text-underline-offset: 3px;
+		text-decoration: underline var(--bc-cell-underline-color, currentColor) var(--bc-cell-underline-style, dotted);
+		text-underline-offset: var(--bc-cell-underline-offset, 3px);
 		transition: text-decoration 0.25s;
 	}
 
 	.bc-data-table__cell--clickable:hover{
-		text-decoration: underline solid;
+		text-decoration: underline var(--bc-cell-underline-color, currentColor) var(--bc-cell-underline-style-hover, solid);
 	}
 
 	.bc-data-table__more{

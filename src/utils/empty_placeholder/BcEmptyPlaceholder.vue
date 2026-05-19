@@ -36,6 +36,8 @@
 			<h4>{{ title ?? t('bc.emptyPlaceholder.title') }}</h4>
 			<span>{{ subtitle ?? t('bc.emptyPlaceholder.subtitle') }}</span>
 		</div>
+
+		<slot />
 	</div>
 </template>
 
@@ -57,6 +59,15 @@
 		align-items: center;
 	}
 
+	.bc-empty-placeholder__body > p{
+		font-size: var(--bc-placeholder-title-font-size, 1.25rem);
+	}
+
+	.bc-empty-placeholder__body > span{
+		font-size: var(--bc-placeholder-subtitle-font-size, 0.875rem);
+		color: var(--color-text-secondary);
+	}
+
 	.bc-empty-placeholder__illustration{
 		display: flex;
 		align-items: center;
@@ -64,7 +75,7 @@
 	}
 
 	.bc-empty-placeholder__illustration img{
-		width: 360px;
+		width: var(--illustration-width, 360px);
 		height: auto
 	}
 </style>

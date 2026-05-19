@@ -55,6 +55,12 @@
 		emit('blur', e);
 	};
 
+	watch(() => props.default, (def) => {
+		if (def != null && props.modelValue == null) {
+			emit('update:modelValue', def);
+		}
+	}, { immediate: true });
+
 	watch(() => props.modelValue, () => {
 		isDirty.value = true;
 		if (errorMessage.value && !props.externalErrorMessage) errorMessage.value = null;
@@ -64,7 +70,13 @@
 		if (ext) errorMessage.value = null;
 	});
 
-	defineExpose<BcTextareaExpose>({ isValid, validate });
+	const reset = () => {
+		errorMessage.value = null;
+		isDirty.value      = false;
+		emit('update:modelValue', props.default ?? null);
+	};
+
+	defineExpose<BcTextareaExpose>({ isValid, validate, reset });
 </script>
 
 <template>

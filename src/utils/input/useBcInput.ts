@@ -79,6 +79,7 @@ export function useBcInput(
 
 	return {
 		internalErrorMessage,
+		isDirty,
 		isValid,
 		validate,
 	};

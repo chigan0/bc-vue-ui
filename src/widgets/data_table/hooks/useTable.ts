@@ -14,7 +14,7 @@ import type {
 export function useTable<TRow extends TableRow = TableRow>(
 	rawSchema: TableColumns<TRow>,
 	rows: MaybeRefOrGetter<TableRows<TRow>>,
-	options?: { perPage?: number; pagination?: MaybeRefOrGetter<BcTablePagination | undefined> }
+	options?: { perPage?: number; pagination?: MaybeRefOrGetter<BcTablePagination | undefined>; selectable?: MaybeRefOrGetter<boolean> }
 ) {
 	// ==============================
 	// Ref && Computed
@@ -47,7 +47,7 @@ export function useTable<TRow extends TableRow = TableRow>(
 
 	const dtColumns = computed<DtColumns>(() => {
 		return [
-			"60px", // checkbox
+			...(toValue(options?.selectable) !== false ? ["60px"] : []),
 			...schema.value
 				.filter(col => col.visible !== false)
 				.map(col => `minmax(${col.minWidth}, ${col.maxWidth})`),

@@ -53,9 +53,10 @@
 </template>
 
 <script setup lang="ts"> 
-	import { useAttrs, useSlots, computed, ref, watch, onMounted, nextTick } from 'vue';
+	import { useAttrs, useSlots, computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
 	import { useBcInput } from './useBcInput';
-	import type { BcInputProps, BcInputEmits, BcInputExpose } from './types';
+	import { debounce } from '../utils';
+	import type { BcInputProps, BcInputEmits, BcInputExpose, ModelValue } from './types';
 
 	// ==============================
 	// Props, Emits, Attrs
@@ -73,6 +74,17 @@
 	const slots      = useSlots();
 	const iconRef    = ref<HTMLElement | null>(null);
 	const fieldsetRef = ref<HTMLElement | null>(null);
+
+	let _debouncedEmit: ReturnType<typeof debounce> | null = null;
+	const emitModelValue = (value: ModelValue) => {
+		if (props.debounce) {
+			if (!_debouncedEmit) _debouncedEmit = debounce((v: ModelValue) => emit('update:modelValue', v), props.debounce);
+			(_debouncedEmit as (v: ModelValue) => void)(value);
+		} else {
+			emit('update:modelValue', value);
+		}
+	};
+	onUnmounted(() => _debouncedEmit?.cancel());
 
 	onMounted(() => nextTick(() => {
 		if (!iconRef.value || !fieldsetRef.value) return;
@@ -103,7 +115,14 @@
 
 	// Внутреннее хранилище сырого ввода (raw)
 	// Инпут всегда помнит оригинал того что юзер ввёл
-	const rawValue = ref<string>(props.modelValue != null ? String(props.modelValue) : '');
+	const rawValue = ref<string>(
+		props.modelValue != null ? String(props.modelValue) :
+		props.default    != null ? String(props.default)    : ''
+	);
+
+	if (props.default != null && props.modelValue == null) {
+		emit('update:modelValue', props.default);
+	}
 
 	// 1. Получаем текст placeholder из 'attrs'
 	const placeholderText = computed(() => attrs.placeholder as string | undefined);
@@ -117,9 +136,6 @@
 
 	// 3. displayValue — то что юзер видит в поле
 	const displayValue = computed(() => {
-		if (rawValue.value === '' && !props.mask?.prefix) {
-			return props.modelValue != null ? String(props.modelValue) : '';
-		}
 		if (props.mask) return props.mask.format(rawValue.value);
 		return rawValue.value;
 	});
@@ -135,6 +151,14 @@
 	// Подключение "Мозга" (useBcInput)
 	// ==============================
 	
+	// Подставляем default когда он пришёл асинхронно (схема загрузилась), но юзер ещё ничего не ввёл
+	watch(() => props.default, (def) => {
+		if (def != null && props.modelValue == null && rawValue.value === '') {
+			rawValue.value = String(def);
+			emit('update:modelValue', def);
+		}
+	});
+
 	// Синхронизация rawValue если modelValue изменился снаружи
 	watch(() => props.modelValue, (newVal) => {
 		const str = newVal != null ? String(newVal) : '';
@@ -148,6 +172,7 @@
 	
 	const {
 		internalErrorMessage,
+		isDirty,
 		isValid,
 		validate,
 	} = useBcInput(props, modelValueRef, e);
@@ -209,19 +234,19 @@
 		// Обновляем отображение
 		if (props.mask) {
 			target.value = props.mask.format(input);
-		} else if (e.value.type === 'number') {
+		} else if (e.value.type === 'number' || (limit != null && target.value !== input)) {
 			target.value = input;
 		}
 
 		// Emit modelValue
 		if (input === '') {
-			emit('update:modelValue', null);
+			emitModelValue(null);
 		} else if (e.value.type === 'number') {
 			const num = Number(input);
-			emit('update:modelValue', input === '-' || input === '.' ? null : (isNaN(num) ? null : num));
+			emitModelValue(input === '-' || input === '.' ? null : (isNaN(num) ? null : num));
 		} else {
 			const value = props.mask?.parse ? props.mask.parse(input) : input;
-			emit('update:modelValue', value === '' ? null : value);
+			emitModelValue(value === '' ? null : value);
 		}
 	};
 
@@ -257,9 +282,18 @@
 	// ==============================
 	// Public API (для родителя)
 	// ==============================
+	const reset = () => {
+		const def = props.default ?? null;
+		rawValue.value = def != null ? String(def) : '';
+		internalErrorMessage.value = null;
+		isDirty.value = false;
+		emit('update:modelValue', def);
+	};
+
 	defineExpose<BcInputExpose>({
 		isValid,
 		validate,
+		reset,
 	});
 </script>
 

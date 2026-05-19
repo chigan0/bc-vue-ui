@@ -21,13 +21,13 @@ export interface BcTablePagination {
 	currentPage: number;
 }
 
-export interface BcTableProps {
-	schema:      TableColumn<any>[];
-	rows:        TableRow[];
-	selectable?: boolean;
+export interface BcTableProps<T extends TableRow = TableRow> {
+	schema:       TableColumn<T>[];
+	rows:         T[];
+	selectable?:  boolean;
 	showPerPage?: boolean;
-	loading?:    boolean;
-	actions?:    TableAction[];
-	filters?:    TableFilters;
-	pagination?: BcTablePagination;
+	loading?:     boolean;
+	actions?:     TableAction[];
+	filters?:     TableFilters;
+	pagination?:  BcTablePagination;
 }

@@ -65,6 +65,7 @@ export function parseSchemaToFields(
 			type,
 			required: required.includes(key),
 			placeholder: prop['x-placeholder'],
+			default: prop.default,
 		};
 
 		if (type === 'input') {
@@ -92,6 +93,30 @@ export function parseSchemaToFields(
 		const bOrder = properties[b.key]?.['x-order'] ?? entries.findIndex(([k]) => k === b.key);
 		return aOrder - bOrder;
 	});
+}
+
+export function toInputProps(field?: FormField) {
+	if (!field) return {};
+	return {
+		required:    field.required,
+		maxLen:      field.maxLen,
+		minLen:      field.minLen,
+		default:     field.default as string | number | null | undefined,
+		placeholder: field.placeholder,
+		email:       field.email,
+		mask:        field.mask,
+	};
+}
+
+export function toTextareaProps(field?: FormField) {
+	if (!field) return {};
+	return {
+		required:    field.required,
+		maxLen:      field.maxLen,
+		minLen:      field.minLen,
+		default:     field.default as string | null | undefined,
+		placeholder: field.placeholder,
+	};
 }
 
 function resolveComponent(prop: SchemaProperty): FieldType {
