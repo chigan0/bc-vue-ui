@@ -8,6 +8,6 @@
   "peerDependencies": {
     "vue": "^3.5.0",
     "@heroicons/vue": "^2.0.0",
-    "vue-i18n": "^9.0.0"
+    "vue-i18n": "^11.0.0"
   }
 }
