@@ -134,9 +134,9 @@
 		border-radius: 12px;
 		min-height: max-content;
 		display: flex;
-		justify-self: center;
+		justify-content: center;
 		align-items: center;
-		width: var(--bc-center-popup-w, max-content);
+		width: var(--bc-center-popup-w, 100%);
 	}
 
 	.center-popup > .modal-container {
