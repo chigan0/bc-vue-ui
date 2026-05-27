@@ -244,7 +244,11 @@ import {
   BcInput, BcBtn, BcIconBtn, BcDotsBtn,
   BcDropdown, BcMultiSelect, BcCheckbox,
   Modal, EModalVariant,
+  BcTooltip,
+  BcCopyWrapper, BcCopyWrapperPosition,
   BcTable, BcConfirmModal, BcDetailList,
+  BcLabelList,
+  BcRecordList,
   BcFormCreate, BcFormModal,
   BcFileUpload, FileAccept,
   BcText, BcEmptyPlaceholder, BcBooleanIndicator,
@@ -255,6 +259,10 @@ import {
 
 import type {
   ModalExpose, BcFileUploadExpose, BcConfirmModalExpose,
+  BcTooltipProps,
+  BcCopyWrapperProps,
+  LabelListField,
+  ColumnDef,
 } from '@bibizyanki/bc-vue-ui'
 ```
 
@@ -281,13 +289,17 @@ src/
 │   ├── indicators/     Индикатор boolean
 │   ├── empty_placeholder/  Заглушка пустого состояния
 │   ├── form_container/     Обёртки для форм (2 варианта)
-│   ├── scroll/         Scroll observer
-│   └── utils/          Утилитарные функции
+│   ├── tooltip/            Tooltip с позиционированием по углу
+│   ├── copy_wrapper/       Обёртка с кнопкой копирования в буфер
+│   ├── scroll/             Scroll observer
+│   └── utils/              Утилитарные функции
 ├── widgets/        — составные виджеты
 │   ├── data_table/     Таблица данных (сортировка, пагинация, выделение)
 │   ├── detail_list/    Детальный просмотр с инлайн-редактированием
 │   ├── confirm_modal/  Модалка подтверждения (danger/warning/default)
-│   └── form_create/    Генератор форм из схемы + форма в модалке
+│   ├── form_create/    Генератор форм из схемы + форма в модалке
+│   ├── label_list/     Список «лейбл — значение» с вложенностью и копированием
+│   └── record_list/    CRUD-список записей с боковой модалкой
 ├── i18n/           — встроенные переводы (ru, kk)
 └── assets/css/     — утилитарные CSS-классы
 ```
@@ -497,6 +509,68 @@ Drag & drop загрузка файлов с превью.
 
 ---
 
+### Всплывающие подсказки и копирование
+
+#### `BcTooltip`
+Tooltip, появляющийся при наведении. Позиция задаётся углом `deg` (0 = сверху, 90 = справа, 180 = снизу, 270 = слева). Рендерится через `<Teleport to="body">` — не обрезается overflow.
+
+```vue
+<BcTooltip text="Подробнее об этом поле" :deg="90" :gap="12">
+  <InformationCircleIcon class="icon size-20" />
+</BcTooltip>
+```
+
+| Проп | Тип | По умолчанию | Описание |
+|------|-----|------|----------|
+| `text` | `string` | — | Текст подсказки |
+| `deg` | `number` | `0` | Угол позиции в градусах (0 = сверху, 90 = справа, 180 = снизу, 270 = слева) |
+| `gap` | `number` | `8` | Отступ от триггера в пикселях |
+| `delay` | `number` | `0` | Задержка появления (мс) |
+| `hideDelay` | `number` | `0` | Задержка скрытия (мс) |
+| `disabled` | `boolean` | `false` | Отключить tooltip |
+
+**CSS-переменные для стилизации:**
+
+```css
+.my-wrapper {
+  --tooltip-bg: #1f2937;
+  --tooltip-color: #fff;
+  --tooltip-font-size: 0.75rem;
+  --tooltip-padding: 6px 10px;
+  --tooltip-radius: 6px;
+  --tooltip-max-width: 240px;
+  --tooltip-border: none;
+  --tooltip-shadow: 0 4px 12px rgba(0,0,0,.15);
+  --tooltip-width: max-content;
+}
+```
+
+---
+
+#### `BcCopyWrapper`
+Обёртка, добавляющая кнопку копирования в буфер обмена. Кнопка появляется при наведении (или всегда при `always-visible`). После копирования показывает галочку на 2 секунды.
+
+```vue
+<BcCopyWrapper :content="user.email" :always-visible="false">
+  {{ user.email }}
+</BcCopyWrapper>
+
+<!-- Копирует innerText слота, если content не передан -->
+<BcCopyWrapper>
+  {{ someText }}
+</BcCopyWrapper>
+```
+
+| Проп | Тип | По умолчанию | Описание |
+|------|-----|------|----------|
+| `content` | `string \| number` | — | Текст для копирования. Если не передан — берёт `innerText` слота |
+| `tag` | `string` | `'div'` | HTML-тег корневого элемента |
+| `position` | `BcCopyWrapperPosition` | `CenterRight` | Позиция кнопки (`CenterRight`, `CenterLeft`) |
+| `alwaysVisible` | `boolean` | `false` | Показывать кнопку без наведения |
+| `gap` | `number` | `8` | Отступ между контентом и кнопкой |
+
+---
+
 ### Отображение данных
 
 #### `BcText`
@@ -638,6 +712,103 @@ Drag & drop загрузка файлов с превью.
   @save="(changes, done, fail) => updateUser(changes).then(done).catch(fail)"
 />
 ```
+
+### `BcLabelList`
+Список «лейбл — значение» с поддержкой вложенности, копирования, tooltip-подсказок и boolean-индикаторов. Подходит для страниц детального просмотра.
+
+```vue
+<BcLabelList
+  :fields="[
+    { label: 'ИИН', value: org.iin, copy: true },
+    { label: 'Активен', value: org.isActive },
+    { label: 'Email', value: org.email, info: 'Используется для уведомлений' },
+    { label: 'Адрес', value: null },   <!-- покажет «Не указано» -->
+    {
+      label: 'Контакты',
+      children: [
+        { label: 'Телефон', value: org.phone, copy: true },
+        { label: 'Факс',    value: org.fax },
+      ],
+    },
+  ]"
+  :val-pending="loading"
+/>
+```
+
+| Проп | Тип | По умолчанию | Описание |
+|------|-----|------|----------|
+| `fields` | `LabelListField[]` | — | Список полей |
+| `valPending` | `boolean` | `false` | Скелетон на значения |
+| `labelPending` | `boolean` | `false` | Скелетон на лейблы |
+
+**Тип `LabelListField`:**
+
+```ts
+interface LabelListField {
+  label: string;
+  value?: unknown;        // string, number, boolean, null/undefined → «Не указано»
+  copy?: boolean;         // кнопка копирования (BcCopyWrapper)
+  info?: string;          // tooltip-подсказка рядом с лейблом (BcTooltip)
+  children?: LabelListField[];  // вложенная группа со смещением
+}
+```
+
+**CSS-переменные:**
+
+```css
+.my-section {
+  --bc-ll-gap: 16px;           /* расстояние между строками */
+  --bc-ll-font-size: 1.125rem;
+  --bc-ll-label-width: 30%;    /* ширина колонки лейблов */
+  --bc-ll-label-color: #4B5563;
+  --bc-ll-val-color: #4c4d4f;
+  --bc-ll-empty-color: #9CA3AF;
+}
+```
+
+---
+
+### `BcRecordList`
+Виджет для управления списком записей внутри формы — карточки с редактированием через боковую модалку. Полностью реактивный через `v-model`.
+
+```vue
+<BcRecordList
+  v-model="bankAccounts"
+  :columns="[
+    { key: 'bank_name', label: 'Банк' },
+    { key: 'account',   label: 'Счёт' },
+    { key: 'bik',       label: 'БИК' },
+  ]"
+  title="Банковские счета"
+  add-label="Добавить счёт"
+  :before-save="validateAccount"
+  @saved="onSaved"
+/>
+
+<!-- Слот form — поля внутри боковой модалки -->
+<template #form="{ model }">
+  <BcInput v-model="model.bank_name" placeholder="Название банка" required />
+  <BcInput v-model="model.account"   placeholder="Номер счёта" required />
+  <BcInput v-model="model.bik"       placeholder="БИК" />
+</template>
+```
+
+| Проп | Тип | По умолчанию | Описание |
+|------|-----|------|----------|
+| `modelValue` | `T[]` | — | Массив записей |
+| `columns` | `ColumnDef<T>[]` | — | Колонки: `key` (ключ поля) и `label`. Первая колонка — заголовок карточки, остальные — чипы |
+| `title` | `string` | — | Заголовок над списком |
+| `addLabel` | `string` | `'Добавить'` | Текст кнопки добавления |
+| `addTitle` | `string` | `'Новая запись'` | Заголовок модалки при добавлении |
+| `editTitle` | `string` | `'Редактировать запись'` | Заголовок модалки при редактировании |
+| `disabled` | `boolean` | `false` | Заблокировать добавление |
+| `beforeSave` | `(data, isEdit) => boolean \| Promise<boolean>` | — | Хук перед сохранением. `false` — отменить сохранение |
+
+**События:** `update:modelValue`, `saved(data, isEdit)`, `cancel`
+**Expose:** `openAdd()`, `openEdit(index)`
+**Слоты:** `trigger` (кастомная кнопка добавления), `form` (поля формы, получает `{ model, isEdit }`)
+
+---
 
 ### `BcFormCreate`
 Генерация формы из схемы. Поддерживает input, select, multiselect, checkbox, file.
