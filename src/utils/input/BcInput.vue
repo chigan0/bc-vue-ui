@@ -33,8 +33,8 @@
 					slots.icon && props.iconPosition === 'left'  && 'bc-input--icon-left',
 					slots.icon && props.iconPosition === 'right' && 'bc-input--icon-right',
 				]"
-				:type="e.type === 'number' ? 'text' : e.type"
-				:inputmode="e.type === 'number' ? 'decimal' : undefined"
+				:type="e.type === 'number' || e.type === 'digits' ? 'text' : e.type"
+				:inputmode="e.type === 'digits' ? 'numeric' : e.type === 'number' ? 'decimal' : undefined"
 				:value="displayValue"
 				v-bind="props.floatingLabel ? filteredAttrs : attrs"
 				:readonly="props.readonly"
@@ -220,6 +220,11 @@
 			input = input.replace(/(?!^)-/g, '');
 			const parts = input.split('.');
 			if (parts.length > 2) input = parts[0] + '.' + parts.slice(1).join('');
+		}
+
+		// type="digits" — только цифры, эмитит строку
+		if (e.value.type === 'digits') {
+			input = input.replace(/\D/g, '');
 		}
 
 		// Обрезаем по maxLen или equalLength

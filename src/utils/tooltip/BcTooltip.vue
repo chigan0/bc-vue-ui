@@ -1,14 +1,6 @@
 <script setup lang="ts">
 	import { ref, nextTick } from 'vue';
-
-	interface BcTooltipProps {
-		text: string;
-		deg?: number;
-		gap?: number;
-		delay?: number;
-		hideDelay?: number;
-		disabled?: boolean;
-	}
+	import type { BcTooltipProps } from './type';
 
 	const props = withDefaults(defineProps<BcTooltipProps>(), {
 		deg: 0,

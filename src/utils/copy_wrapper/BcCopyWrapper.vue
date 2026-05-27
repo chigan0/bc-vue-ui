@@ -63,6 +63,8 @@
 		/* position: absolute; */
 		width: 22px;
 		height: 22px;
+		min-width: 22px;
+		min-height: 22px;
 		border: none;
 		background-color: rgba(30, 41, 59, 0.65);
 		color: #fff;
