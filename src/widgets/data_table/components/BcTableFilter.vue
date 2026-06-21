@@ -1,9 +1,9 @@
 <script setup lang="ts">
 	import { reactive, ref, watch } from 'vue';
-	import { BcBtn, BcDropdown } from '../../../utils';
+	import { BcBtn, BcDropdown, BcInput } from '../../../utils';
 	import type { TableFilters, TableFilterValues } from '../types';
 
-	const props = defineProps<{ filters: TableFilters }>();
+	const props = defineProps<{ filters: TableFilters; modelValue?: TableFilterValues }>();
 	const emit  = defineEmits<{
 		(e: 'apply', values: TableFilterValues): void;
 		(e: 'clear'): void;
@@ -13,7 +13,7 @@
 
 	watch(() => props.filters, (filters) => {
 		for (const key of Object.keys(filters)) {
-			if (!(key in values)) values[key] = null;
+			values[key] = (props.modelValue?.[key] ?? values[key]) ?? null;
 		}
 	}, { immediate: true });
 
@@ -48,6 +48,11 @@
 					key-attr="value"
 					placeholder-attr="label"
 					:reset-el="true"
+				/>
+				<bc-input
+					v-else-if="filter.type === 'input'"
+					v-model="values[key]"
+					:placeholder="filter.placeholder"
 				/>
 			</template>
 		</div>

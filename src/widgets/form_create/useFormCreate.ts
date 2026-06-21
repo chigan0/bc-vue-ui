@@ -1,4 +1,4 @@
-import { ref, computed, isRef, type ComponentPublicInstance } from "vue";
+import { ref, computed, isRef, watch, type ComponentPublicInstance } from "vue";
 import type { FormField } from "./types";
 
 function isEmptyValue(val: unknown): boolean {
@@ -8,12 +8,36 @@ function isEmptyValue(val: unknown): boolean {
 	return false;
 }
 
+export interface UseFormCreateOptions {
+	/** Группы полей «хотя бы одно обязательно»: [['fieldA', 'fieldB'], ...] */
+	requiredOr?: string[][];
+}
+
 export function useFormCreate(
 	schema: () => FormField[],
 	model: () => Record<string, any>,
 	emit: (e: 'update:modelValue', value: Record<string, any>) => void,
+	options?: UseFormCreateOptions,
 ) {
 	const fieldRefs = ref<Record<string, ComponentPublicInstance | null>>({});
+
+	// Ошибки для requiredOr-групп: ключ первого поля группы → сообщение
+	const groupErrors = ref<Record<string, string | null>>({});
+
+	// Автосброс ошибки группы когда хотя бы одно поле заполнилось
+	watch(
+		() => model(),
+		() => {
+			for (const group of (options?.requiredOr ?? [])) {
+				const firstKey = group[0];
+				if (!groupErrors.value[firstKey]) continue;
+				if (group.some(key => !isEmptyValue(model()[key]))) {
+					groupErrors.value[firstKey] = null;
+				}
+			}
+		},
+		{ deep: true },
+	);
 
 	const visibleFields = computed(() =>
 		schema().filter(f => !f.hidden)
@@ -44,22 +68,30 @@ export function useFormCreate(
 
 			const ref = fieldRefs.value[field.key];
 
-			// BcInput / BcMultiSelect expose validate/isValid
 			if (ref && typeof (ref as any).validate === 'function') {
 				if (!(ref as any).validate(true)) valid = false;
-			} 
-			
-			else if (ref && typeof (ref as any).isValid === 'function') {
+			} else if (ref && typeof (ref as any).isValid === 'function') {
 				if (!(ref as any).isValid()) valid = false;
 			}
 
-			// Required check for fields without built-in validation
 			if (field.required) {
-				const val = model()[field.key];
-				
-				if (isEmptyValue(val)) {
-					valid = false;
-				}
+				if (isEmptyValue(model()[field.key])) valid = false;
+			}
+		}
+
+		// requiredOr: хотя бы одно поле группы должно быть заполнено
+		for (const group of (options?.requiredOr ?? [])) {
+			const anyFilled = group.some(key => !isEmptyValue(model()[key]));
+			const firstKey  = group[0];
+
+			if (!anyFilled) {
+				const labels = group
+					.map(key => schema().find(f => f.key === key)?.label ?? key)
+					.join(' / ');
+				groupErrors.value[firstKey] = `Укажите хотя бы одно: ${labels}`;
+				valid = false;
+			} else {
+				groupErrors.value[firstKey] = null;
 			}
 		}
 
@@ -85,6 +117,7 @@ export function useFormCreate(
 	return {
 		visibleFields,
 		fieldRefs,
+		groupErrors,
 		setFieldRef,
 		updateField,
 		getFieldValue,

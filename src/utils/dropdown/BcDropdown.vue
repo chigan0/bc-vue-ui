@@ -6,19 +6,20 @@
 
 	const emit = defineEmits<Emits>();
 	const props = withDefaults(defineProps<PropsInterface>(), {
-		defaultState: false,
-		placeholder: undefined,
-		unsetInputStyle: false,
-		zIndex: 100,
-		maxSizeOnPx: 240,
-		minSizeOnPx: 100,
-		keyAttr: "key",
-		placeholderAttr: "placeholder",
-		resetEl: true,
-		readonly: false,
-		headTag: "p",
-		localSearch: true,
-		loading: false,
+		defaultState:         false,
+		placeholder:          undefined,
+		unsetInputStyle:      false,
+		zIndex:               100,
+		maxSizeOnPx:          240,
+		minSizeOnPx:          100,
+		keyAttr:              "key",
+		placeholderAttr:      "placeholder",
+		resetEl:              true,
+		readonly:             false,
+		headTag:              "p",
+		localSearch:          true,
+		loading:              false,
+		externalErrorMessage: undefined,
 	});
 
 
@@ -39,7 +40,7 @@
 		close,
 		reset,
 		choice,
-		errorMessage,
+		finalError,
 		isValid,
 		validate,
 	} = useDropdown(props, emit);
@@ -61,7 +62,7 @@
 		:class="{ 
 			'bc-dropdown-style': !unsetInputStyle, 
 			'bc-readonly': readonly, 
-			'bc-dropdown--error': !!errorMessage 
+			'bc-dropdown--error': !!finalError
 		}">
 		<div class="bc-dropdown-head" @click="setIsOpenState()">
 			<slot name="head" :currentPlaceholder="currentPlaceholder" :currentKey="selectedKey">
@@ -132,8 +133,8 @@
 	</div>
 
 	<transition name="fade" mode="out-in">
-		<div class="bc-dropdown__error" v-if="errorMessage">
-			<p v-text="errorMessage"></p>
+		<div class="bc-dropdown__error" v-if="finalError">
+			<p v-text="finalError"></p>
 		</div>
 	</transition>
 	</div>

@@ -1,2 +1,2 @@
 export { default as BcMultiSelect } from "./BcMultiSelect.vue";
-export type { BcMultiSelectProps } from "./types";
+export type { BcMultiSelectProps, BcMultiSelectExpose } from "./types";

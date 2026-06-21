@@ -1,8 +1,11 @@
 <script setup lang="ts">
+	import { ref, watch } from 'vue';
 	import { useAttrs } from 'vue';
 	import type { ModalSlots, ModalProps, ModalEmit } from '../model/Modal.type';
+	import { EModalVariant } from '../model/Modal.type';
 	import { useModal } from '../model/useModal';
 	import ModalCloseBtn from './ModalCloseBtn.vue';
+	import BcModal from './BcModal.vue';
 
 	defineOptions({ inheritAttrs: false });
 	const attrs = useAttrs();
@@ -11,16 +14,25 @@
 	const emit = defineEmits<ModalEmit>();
 	const props = defineProps<ModalProps>();
 
-	const { 
-		modalState, 
-		currentZ, 
-		isMounted, 
-		resolvedVariant, 
-		footerRef, 
-		modalBody, 
-		switchModal, 
-		handleClose 
+	const {
+		modalState,
+		currentZ,
+		isMounted,
+		resolvedVariant,
+		footerRef,
+		modalBody,
+		switchModal,
+		handleClose,
+		showConfirmModal,
+		confirmAndClose,
+		cancelClose,
 	} = useModal(props, emit);
+
+	const confirmModalRef = ref<InstanceType<typeof BcModal>>();
+
+	watch(showConfirmModal, val => {
+		confirmModalRef.value?.switchModal(val);
+	});
 
 	defineExpose({ switchModal });
 </script>
@@ -64,6 +76,33 @@
 				</div>
 			</div>
 		</transition>
+
+		<BcModal
+			v-if="props.confirmClose"
+			ref="confirmModalRef"
+			:variant="EModalVariant.CENTER_POPUP"
+			style="--bc-center-popup-w: 400px"
+			@close:trigger="cancelClose"
+		>
+			<template #head>
+				{{ props.confirmTitle ?? 'Вы уверены что хотите закрыть?' }}
+			</template>
+
+			<p class="bc-confirm-subtitle">
+				{{ props.confirmSubtitle ?? 'После закрытия все не сохранённые данные будут утеряны' }}
+			</p>
+
+			<template #footer>
+				<div class="bc-confirm-actions">
+					<button class="bc-confirm-btn bc-confirm-btn--close" @click="confirmAndClose">
+						{{ props.confirmCloseText ?? 'Закрыть' }}
+					</button>
+					<button class="bc-confirm-btn bc-confirm-btn--stay" @click="cancelClose">
+						{{ props.confirmCancelText ?? 'Остаться' }}
+					</button>
+				</div>
+			</template>
+		</BcModal>
 	</teleport>
 </template>
 
@@ -86,7 +125,7 @@
 		/* padding: 6px 0; */
 		position: relative;
 		padding: 16px 24px;
-		
+
 	}
 
 	.modal {
@@ -184,5 +223,42 @@
 
 	@media screen and (max-width: 560px) {
 		:is(.right-slide, .left-slide) { border-radius: 0; }
+	}
+
+	.bc-confirm-subtitle {
+		margin: 0;
+		color: #6b7280;
+		font-size: 14px;
+		line-height: 1.5;
+		font-weight: 600;
+		text-align: center;
+	}
+
+	.bc-confirm-actions {
+		display: flex;
+		gap: 12px;
+	}
+
+	.bc-confirm-btn {
+		flex: 1;
+		padding: 10px 16px;
+		border-radius: 8px;
+		font-size: 14px;
+		font-weight: 500;
+		cursor: pointer;
+		border: none;
+		transition: opacity 0.15s ease;
+	}
+
+	.bc-confirm-btn:hover { opacity: 0.85; }
+
+	.bc-confirm-btn--close {
+		background: #ef4444;
+		color: #fff;
+	}
+
+	.bc-confirm-btn--stay {
+		background: #f3f4f6;
+		color: #111827;
 	}
 </style>

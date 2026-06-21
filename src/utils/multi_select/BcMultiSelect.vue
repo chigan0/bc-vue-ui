@@ -2,17 +2,24 @@
 	import { t } from '../../core/i18n';
 	import { BcCheckbox } from "..";
 	import { useMultiSelect } from "./useMultiSelect";
-	import type { OptionKey, BcMultiSelectProps } from "./types";
+	import type { OptionKey, BcMultiSelectProps, BcMultiSelectExpose } from "./types";
 
 	const props = withDefaults(defineProps<BcMultiSelectProps<T>>(), {
-		placeholder: undefined,
-		searchable: true,
-		disabled: false,
-		readonly: false,
+		placeholder:          undefined,
+		searchable:           true,
+		localSearch:          true,
+		loading:              false,
+		searchHint:           undefined,
+		disabled:             false,
+		readonly:             false,
+		required:             false,
+		externalErrorMessage: undefined,
 	});
 
 	const emit = defineEmits<{
 		(e: "update:modelValue", value: OptionKey[]): void;
+		(e: "search", value: string): void;
+		(e: "open"): void;
 	}>();
 
 	const {
@@ -25,7 +32,11 @@
 		selectedOptions,
 		isLimitReached,
 		isAllSelected,
+		finalError,
+		isValidRef,
 		isValid,
+		validate,
+		reset,
 		getKey,
 		getLabel,
 		isSelected,
@@ -36,126 +47,162 @@
 		toggleOpen,
 	} = useMultiSelect<T>(props, emit);
 
-	defineExpose({ isValid });
+	defineExpose<BcMultiSelectExpose>({ isValid, validate, reset });
 </script>
 
 <template>
-	<div
-		ref="containerRef"
-		class="bc-ms"
-		:class="{
-			'bc-ms--open': isOpen,
-			'bc-ms--disabled': disabled,
-			'bc-ms--readonly': readonly,
-			'bc-ms--invalid': !isValid,
-		}"
-	>
-		<!-- Head -->
-		<div class="bc-ms__head flex-between-y-center gap-8 unselectable" @click="toggleOpen">
-			<div class="flex flex-wrap gap-4 align-center grow-1" v-if="selectedOptions.length">
-				<span
-					v-for="opt in selectedOptions"
-					:key="getKey(opt)"
-					class="bc-ms__chip"
-				>
-					<slot name="chip" :option="opt" :label="getLabel(opt)" :remove="() => remove(getKey(opt))">
-						{{ getLabel(opt) }}
-						<button
-							v-if="!readonly"
-							type="button"
-							class="bc-ms__chip-remove"
-							@click.stop="remove(getKey(opt))"
-							:disabled="disabled"
-						>&times;</button>
-					</slot>
-				</span>
+	<div class="bc-ms__wrap">
+		<div
+			ref="containerRef"
+			class="bc-ms"
+			:class="{
+				'bc-ms--open':     isOpen,
+				'bc-ms--disabled': disabled,
+				'bc-ms--readonly': readonly,
+				'bc-ms--invalid':  !!finalError,
+			}"
+		>
+			<!-- Head -->
+			<div class="bc-ms__head flex-between-y-center gap-8 unselectable" @click="toggleOpen">
+				<div class="flex flex-wrap gap-4 align-center grow-1" v-if="selectedOptions.length">
+					<span
+						v-for="opt in selectedOptions"
+						:key="getKey(opt)"
+						class="bc-ms__chip"
+					>
+						<slot name="chip" :option="opt" :label="getLabel(opt)" :remove="() => remove(getKey(opt))">
+							{{ getLabel(opt) }}
+							<button
+								v-if="!readonly"
+								type="button"
+								class="bc-ms__chip-remove"
+								@click.stop="remove(getKey(opt))"
+								:disabled="disabled"
+							>&times;</button>
+						</slot>
+					</span>
 
-				<button
-					v-if="!readonly && selectedOptions.length > 1"
-					type="button"
-					class="bc-ms__clear"
-					@click.stop="clear"
-					:disabled="disabled"
-				>&times;</button>
+					<button
+						v-if="!readonly && selectedOptions.length > 1"
+						type="button"
+						class="bc-ms__clear"
+						@click.stop="clear"
+						:disabled="disabled"
+					>&times;</button>
+				</div>
+
+				<span v-else class="bc-ms__placeholder font-1">{{ placeholder ?? t('bc.multiSelect.placeholder') }}</span>
+
+				<div v-if="!readonly" class="flex-y-center shrink-0 bc-ms__arrow" :class="{ 'bc-ms__arrow--open': isOpen }">
+					<svg width="12" height="12" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+						<path
+							d="M7.01744 10.398C6.91269 10.3985 6.8089 10.378 6.71215 10.3379C6.61541 10.2977 6.52766 10.2386 6.45405 10.1641L1.13907 4.84913C1.03306 4.69404 0.985221 4.5065 1.00399 4.31958C1.02276 4.13266 1.10693 3.95838 1.24166 3.82747C1.37639 3.69655 1.55301 3.61742 1.74039 3.60402C1.92777 3.59062 2.11386 3.64382 2.26584 3.75424L7.01744 8.47394L11.769 3.75424C11.9189 3.65709 12.097 3.61306 12.2748 3.62921C12.4527 3.64535 12.6199 3.72073 12.7498 3.84328C12.8797 3.96582 12.9647 4.12842 12.9912 4.30502C13.0177 4.48162 12.9841 4.662 12.8958 4.81724L7.58083 10.1322C7.50996 10.2125 7.42344 10.2775 7.32656 10.3232C7.22968 10.3689 7.12449 10.3944 7.01744 10.398Z"
+							fill="currentColor"
+						/>
+					</svg>
+				</div>
 			</div>
 
-			<span v-else class="bc-ms__placeholder font-0d875">{{ placeholder ?? t('bc.multiSelect.placeholder') }}</span>
+			<!-- Panel (hidden in readonly) -->
+			<transition name="bc-ms-drop">
+				<div v-show="isOpen && !readonly" ref="panelRef" class="bc-ms__panel flex-col">
+					<!-- Search -->
+					<div v-if="searchable" class="bc-ms__search-wrap">
+						<input
+							ref="searchRef"
+							v-model="search"
+							class="bc-ms__search"
+							type="text"
+							:placeholder="t('bc.multiSelect.search')"
+							@click.stop
+						/>
+					</div>
 
-			<div v-if="!readonly" class="flex-y-center shrink-0 bc-ms__arrow" :class="{ 'bc-ms__arrow--open': isOpen }">
-				<svg width="12" height="12" viewBox="0 0 14 14" fill="none" xmlns="http://www.w3.org/2000/svg">
-					<path
-						d="M7.01744 10.398C6.91269 10.3985 6.8089 10.378 6.71215 10.3379C6.61541 10.2977 6.52766 10.2386 6.45405 10.1641L1.13907 4.84913C1.03306 4.69404 0.985221 4.5065 1.00399 4.31958C1.02276 4.13266 1.10693 3.95838 1.24166 3.82747C1.37639 3.69655 1.55301 3.61742 1.74039 3.60402C1.92777 3.59062 2.11386 3.64382 2.26584 3.75424L7.01744 8.47394L11.769 3.75424C11.9189 3.65709 12.097 3.61306 12.2748 3.62921C12.4527 3.64535 12.6199 3.72073 12.7498 3.84328C12.8797 3.96582 12.9647 4.12842 12.9912 4.30502C13.0177 4.48162 12.9841 4.662 12.8958 4.81724L7.58083 10.1322C7.50996 10.2125 7.42344 10.2775 7.32656 10.3232C7.22968 10.3689 7.12449 10.3944 7.01744 10.398Z"
-						fill="currentColor"
-					/>
-				</svg>
-			</div>
+					<!-- Select all -->
+					<div class="bc-ms__toggle-all flex-y-center gap-8 c-pointer unselectable" @click.stop="toggleAll">
+						<bc-checkbox
+							:checked="isAllSelected"
+							@click.stop
+							@change="toggleAll"
+						/>
+						<span>{{ isAllSelected ? t('bc.multiSelect.deselectAll') : t('bc.multiSelect.selectAll') }}</span>
+					</div>
+
+					<!-- Loading -->
+					<div v-if="loading" class="bc-ms__loading">
+						<span class="bc-ms__spinner" />
+					</div>
+
+					<template v-else>
+						<!-- Search hint (no query yet, no options) -->
+						<div
+							v-if="searchable && !localSearch && !search && !filteredOptions.length"
+							class="bc-ms__empty text-center"
+						>
+							{{ searchHint ?? t('bc.multiSelect.searchHint') }}
+						</div>
+
+						<!-- Not found -->
+						<div
+							v-else-if="searchable && !localSearch && search && !filteredOptions.length"
+							class="bc-ms__empty text-center"
+						>
+							{{ t('bc.multiSelect.notFound') }}
+						</div>
+
+						<!-- Options -->
+						<ul v-else class="bc-ms__list">
+							<li
+								v-for="option in filteredOptions"
+								:key="getKey(option)"
+								class="bc-ms__item"
+								:class="{
+									'bc-ms__item--selected':  isSelected(option),
+									'bc-ms__item--disabled': !isSelected(option) && isLimitReached,
+								}"
+								@click.stop="toggle(option)"
+							>
+								<bc-checkbox
+									:checked="isSelected(option)"
+									@click.stop
+									@change="toggle(option)"
+								/>
+								<slot name="option" :option="option" :label="getLabel(option)" :selected="isSelected(option)">
+									<span>{{ getLabel(option) }}</span>
+								</slot>
+							</li>
+
+							<li v-if="!filteredOptions.length" class="bc-ms__empty text-center">
+								{{ t('bc.multiSelect.notFound') }}
+							</li>
+						</ul>
+					</template>
+
+					<!-- Min count hint inside panel -->
+					<div v-if="min && !isValidRef" class="bc-ms__hint">
+						{{ t('bc.multiSelect.min', { min }) }}
+					</div>
+
+					<!-- Footer slot -->
+					<slot name="footer" :count="selectedOptions.length" />
+				</div>
+			</transition>
 		</div>
 
-		<!-- Panel (hidden in readonly) -->
-		<transition name="bc-ms-drop">
-			<div v-show="isOpen && !readonly" ref="panelRef" class="bc-ms__panel flex-col">
-				<!-- Search -->
-				<div v-if="searchable" class="bc-ms__search-wrap">
-					<input
-						ref="searchRef"
-						v-model="search"
-						class="bc-ms__search"
-						type="text"
-						:placeholder="t('bc.multiSelect.search')"
-						@click.stop
-					/>
-				</div>
-
-				<!-- Select all -->
-				<div class="bc-ms__toggle-all flex-y-center gap-8 c-pointer unselectable" @click.stop="toggleAll">
-					<bc-checkbox
-						:checked="isAllSelected"
-						@click.stop
-						@change="toggleAll"
-					/>
-					<span>{{ isAllSelected ? t('bc.multiSelect.deselectAll') : t('bc.multiSelect.selectAll') }}</span>
-				</div>
-
-				<!-- Options -->
-				<ul class="bc-ms__list">
-					<li
-						v-for="option in filteredOptions"
-						:key="getKey(option)"
-						class="bc-ms__item"
-						:class="{
-							'bc-ms__item--selected': isSelected(option),
-							'bc-ms__item--disabled': !isSelected(option) && isLimitReached,
-						}"
-						@click.stop="toggle(option)"
-					>
-						<bc-checkbox
-							:checked="isSelected(option)"
-							@click.stop
-							@change="toggle(option)"
-						/>
-						<slot name="option" :option="option" :label="getLabel(option)" :selected="isSelected(option)">
-							<span>{{ getLabel(option) }}</span>
-						</slot>
-					</li>
-
-					<li v-if="!filteredOptions.length" class="bc-ms__empty text-center">
-						{{ t('bc.multiSelect.notFound') }}
-					</li>
-				</ul>
-
-				<!-- Validation hint -->
-				<div v-if="min && !isValid" class="bc-ms__hint">
-					{{ t('bc.multiSelect.min', { min }) }}
-				</div>
-
-				<!-- Footer slot -->
-				<slot name="footer" :count="selectedOptions.length" />
+		<!-- Error message (mirrors BcInput pattern) -->
+		<transition name="fade" mode="out-in">
+			<div class="bc-ms__error" v-if="finalError">
+				<p v-text="finalError" />
 			</div>
 		</transition>
 	</div>
 </template>
 
 <style scoped>
+	.bc-ms__wrap {
+		display: contents;
+	}
+
 	.bc-ms {
 		position: relative;
 		background: #fff;
@@ -165,10 +212,6 @@
 		box-shadow: 0 0 #0000, 0 0 #0000, 0 1px 2px 0 rgba(18, 18, 23, 0.05);
 		transition: border-color 0.2s;
 	}
-
-	/* .bc-ms--open {
-		border-color: var(--bc-ms-focus-border, #93c5fd);
-	} */
 
 	.bc-ms--disabled {
 		background-color: #f5f5f5;
@@ -209,7 +252,7 @@
 		background-color: var(--bc-ms-chip-bg, #f1f5f9);
 		color: var(--bc-ms-chip-color, #334155);
 		border-radius: var(--bc-ms-chip-radius, 6px);
-		font-size: var(--bc-ms-chip-font, 0.75rem);
+		font-size: var(--bc-ms-chip-font, 0.875rem);
 		font-weight: 500;
 		line-height: 1.5;
 		white-space: nowrap;
@@ -240,7 +283,7 @@
 		border: none;
 		background: none;
 		cursor: pointer;
-		font-size: 1rem;
+		font-size: 1.25rem;
 		color: #94a3b8;
 		padding: 0 4px;
 		margin-left: 4px;
@@ -338,9 +381,9 @@
 	}
 
 	.bc-ms__empty {
-		padding: 12px 8px;
-		color: #9ca3af;
-		font-size: 0.8125rem;
+		padding: 16px 8px;
+		color: #404040;
+		font-size: .875rem;
 	}
 
 	.bc-ms__hint {
@@ -350,7 +393,37 @@
 		border-top: 1px solid #f1f5f9;
 	}
 
-	/* Transition */
+	/* Error below component (mirrors bc-msg-error in BcInput) */
+	.bc-ms__error p {
+		margin-left: 5px;
+		margin-top: 5px;
+		color: var(--color-error);
+		font-size: var(--bc-input-error-font-size, 0.875rem);
+	}
+
+	/* Loading */
+	.bc-ms__loading {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+	}
+
+	.bc-ms__spinner {
+		display: inline-block;
+		width: 20px;
+		height: 20px;
+		border: 2px solid #e2e8f0;
+		border-top-color: #94a3b8;
+		border-radius: 50%;
+		animation: bc-ms-spin 0.6s linear infinite;
+	}
+
+	@keyframes bc-ms-spin {
+		to { transform: rotate(360deg); }
+	}
+
+	/* Transitions */
 	.bc-ms-drop-enter-active,
 	.bc-ms-drop-leave-active {
 		transition: opacity 0.2s, transform 0.2s;
@@ -358,6 +431,16 @@
 
 	.bc-ms-drop-enter-from,
 	.bc-ms-drop-leave-to {
+		opacity: 0;
+	}
+
+	.fade-enter-active,
+	.fade-leave-active {
+		transition: opacity 0.15s ease;
+	}
+
+	.fade-enter-from,
+	.fade-leave-to {
 		opacity: 0;
 	}
 </style>

@@ -10,6 +10,11 @@ export interface ModalProps {
 	modalIndex?: number;
 	defaultState?: boolean;
 	modelValue?: boolean | null;
+	confirmClose?: boolean;
+	confirmTitle?: string;
+	confirmSubtitle?: string;
+	confirmCloseText?: string;
+	confirmCancelText?: string;
 }
 
 export type ModalSlots = {

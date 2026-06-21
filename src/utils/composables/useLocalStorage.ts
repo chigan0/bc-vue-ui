@@ -14,5 +14,5 @@ export function useLocalStorage(key: string): StorageAdapter {
 		localStorage.removeItem(key);
 	};
 
-	return { init, update, remove };
+	return { init, update, remove }; 
 }

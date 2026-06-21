@@ -9,16 +9,18 @@
 	import type { BcFormCreateProps, BcFormCreateEmits, BcFormCreateExpose } from "./types";
 
 	const props = withDefaults(defineProps<BcFormCreateProps>(), {
-		submitText: undefined,
-		showSubmit: true,
-		loading: false,
-		disabled: false,
+		submitText:  undefined,
+		showSubmit:  true,
+		loading:     false,
+		disabled:    false,
+		requiredOr:  undefined,
 	});
 
 	const emit = defineEmits<BcFormCreateEmits>();
 
 	const {
 		visibleFields,
+		groupErrors,
 		setFieldRef,
 		updateField,
 		getFieldValue,
@@ -29,6 +31,7 @@
 		() => props.schema,
 		() => props.modelValue,
 		emit,
+		{ requiredOr: props.requiredOr },
 	);
 
 	const onSubmit = () => {
@@ -56,17 +59,23 @@
 							:field="field"
 							:value="getFieldValue(field.key)"
 							:update="(val: unknown) => updateField(field.key, val)"
+							:error="groupErrors[field.key] ?? null"
 						/>
 					</div>
 				</div>
 
-				<!-- Input / Password -->
-				<div v-else-if="field.type === 'input' || field.type === 'password'" class="bc-form-create__row">
+				<!-- Input / Password / Date / Datetime -->
+				<div v-else-if="field.type === 'input' || field.type === 'password' || field.type === 'date' || field.type === 'datetime'" class="bc-form-create__row">
+					<label v-if="field.type === 'date' || field.type === 'datetime'" class="bc-form-create__label">
+						{{ field.label }}
+						<span v-if="field.required" class="bc-form-create__required">*</span>
+					</label>
 					<div class="bc-form-create__control">
 						<bc-input
 							:ref="setFieldRef(field.key)"
 							:model-value="getFieldValue(field.key) ?? null"
-							:type="field.type === 'password' ? 'password' : field.inputType"
+							:type="field.type === 'password' ? 'password' : field.type === 'date' ? 'date' : field.type === 'datetime' ? 'datetime-local' : field.inputType"
+							:floating-label="field.type !== 'date' && field.type !== 'datetime'"
 							:required="field.required"
 							:max-len="field.maxLen"
 							:min-len="field.minLen"
@@ -74,6 +83,7 @@
 							:mask="field.mask"
 							:placeholder="field.placeholder ?? field.label"
 							:readonly="disabled"
+							:external-error-message="groupErrors[field.key]"
 							@update:model-value="updateField(field.key, $event)"
 						/>
 					</div>
@@ -95,7 +105,9 @@
 							:key-attr="typeof field.optionKey === 'string' ? field.optionKey : 'key'"
 							:placeholder-attr="typeof field.optionLabel === 'string' ? field.optionLabel : 'placeholder'"
 							:reset-el="field.resetEl ?? true"
+							:required="field.required"
 							:readonly="disabled"
+							:external-error-message="groupErrors[field.key]"
 							@update:model-value="updateField(field.key, $event)"
 						/>
 					</div>
@@ -117,9 +129,11 @@
 							:option-label="typeof field.optionLabel === 'function' ? field.optionLabel : undefined"
 							:placeholder="field.placeholder ?? field.label"
 							:searchable="field.searchable ?? true"
+							:required="field.required"
 							:disabled="disabled"
 							:max="field.max"
 							:min="field.min"
+							:external-error-message="groupErrors[field.key]"
 							@update:model-value="updateField(field.key, $event)"
 						/>
 					</div>

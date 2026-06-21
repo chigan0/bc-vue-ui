@@ -172,9 +172,9 @@
 	
 	const {
 		internalErrorMessage,
-		isDirty,
 		isValid,
 		validate,
+		resetError,
 	} = useBcInput(props, modelValueRef, e);
 
 	// ==============================
@@ -290,8 +290,7 @@
 	const reset = () => {
 		const def = props.default ?? null;
 		rawValue.value = def != null ? String(def) : '';
-		internalErrorMessage.value = null;
-		isDirty.value = false;
+		resetError();
 		emit('update:modelValue', def);
 	};
 

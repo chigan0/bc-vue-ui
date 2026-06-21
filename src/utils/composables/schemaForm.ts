@@ -18,6 +18,7 @@ export interface SchemaProperty {
 	'x-source'?: string;
 	'x-label-field'?: string;
 	'x-value-field'?: string;
+	'x-options'?: Array<{ label: string; value: unknown }>;
 }
 
 export interface RequestSchema {
@@ -74,14 +75,26 @@ export function parseSchemaToFields(
 			if (stringVariant.minLength) field.minLen = stringVariant.minLength;
 			const fmt = prop.format ?? stringVariant.format;
 			if (fmt === 'email') field.email = true;
+
+			// integer → 'digits' (только целые), number → 'number' (с дробью)
+			const numericType = prop.type ?? prop.anyOf?.find(p => p.type === 'integer' || p.type === 'number')?.type;
+			if (numericType === 'integer') field.inputType = 'digits';
+			else if (numericType === 'number') field.inputType = 'number';
 		}
 
 		if (type === 'multiselect' || type === 'select') {
-			const labelField = prop['x-label-field'] ?? 'name';
-			const valueField = prop['x-value-field'] ?? 'uuid';
-			field.options = optionsMap[key] ?? [];
-			field.optionKey = (o: any) => o[valueField];
-			field.optionLabel = (o: any) => o[labelField];
+			const xOptions = prop['x-options'];
+			if (xOptions) {
+				field.options = xOptions;
+				field.optionKey = 'value';
+				field.optionLabel = 'label';
+			} else {
+				const labelField = prop['x-label-field'] ?? 'name';
+				const valueField = prop['x-value-field'] ?? 'uuid';
+				field.options = optionsMap[key] ?? [];
+				field.optionKey = (o: any) => o[valueField];
+				field.optionLabel = (o: any) => o[labelField];
+			}
 		}
 
 		fields.push(field);

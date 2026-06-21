@@ -1,11 +1,11 @@
 <script setup lang="ts" generic="T extends TableRow">
-	import { ref, toRef, onMounted, onBeforeUnmount, watch } from "vue";
-	import { useTable } from "./hooks"
+	import { ref, onMounted, onBeforeUnmount, watch, type Ref } from "vue";
+	import { useTable, useTablePipeline } from "./hooks";
 	import BcDataTable from "./components/BcDataTable.vue";
 	import BcTableFooter from "./components/BcTableFooter.vue";
 	import BcTableHeader from "./components/BcTableHeader.vue";
 	import type { BCDataTableExpose, BcTableProps } from "./types";
-	import type { TableFilterValues, TableRow } from "./types";
+	import type { TableRow } from "./types";
 
 	defineSlots<{
 		[K: `cell-${string}`]:   (props: { row: T; value: unknown }) => any;
@@ -15,20 +15,42 @@
 
 	const props = withDefaults(defineProps<BcTableProps<T>>(), {
 		selectable: true,
-	})
+	});
 
 	const emit = defineEmits<{
-		(e: 'row-click', row: Record<string, unknown>): void;
+		(e: 'row-click',  row: Record<string, unknown>): void;
+		(e: 'row-open',   id: string): void;
 		(e: 'cell-click', payload: { key: string; value: unknown; row: Record<string, unknown> }): void;
-		(e: 'action', payload: { action: string; row: Record<string, unknown> }): void;
-		(e: 'filter', values: TableFilterValues): void;
-		(e: 'filter-clear'): void;
-		(e: 'page-change', page: number): void;
-	}>()
+		(e: 'action',     payload: { action: string; row: Record<string, unknown> }): void;
+	}>();
 
 	const tableRef     = ref<BCDataTableExpose | null>(null);
 	const isFilterOpen = ref(false);
-	const activeCount  = ref(0);
+
+	const {
+		rows,
+		pagination,
+		filterDefs,
+		filterValues,
+		loading,
+		activeFilterCount,
+		initialLoaded,
+		pendingOpenId,
+		onPageChange,
+		onFilter,
+		onFilterClear,
+		onRowOpen,
+		clearPendingOpen,
+		reload,
+		reloadFilters,
+	} = useTablePipeline<T>(props.loader, props.filterLoader, props.storageKey, props.storageType);
+
+	watch(initialLoaded, (loaded) => {
+		if (loaded && pendingOpenId.value) {
+			emit('row-open', pendingOpenId.value);
+			clearPendingOpen();
+		}
+	}, { once: true });
 
 	const {
 		tableHeader,
@@ -36,58 +58,45 @@
 		dtColumns,
 		sortState,
 		toggleSort,
-		currentPage,
 		perPage,
 		setPerPage,
-		serverPagination,
 		displayCurrentPage,
 		displayTotalPages,
 		displayRowCount,
 		displayRangeStart,
 		displayRangeEnd,
-	} = useTable(props.schema, toRef(props, 'rows'), {
-		perPage: props.showPerPage === false ? 0 : 10,
-		pagination: () => props.pagination,
+	} = useTable<T>(props.schema, rows as Ref<T[]>, {
+		perPage:    props.showPerPage === false ? 0 : 10,
+		pagination: () => pagination.value,
 		selectable: () => props.selectable,
 	});
 
-	const onPageChange = (page: number) => {
-		if (serverPagination.value) {
-			emit('page-change', page);
-		} else {
-			currentPage.value = page;
-		}
-	};
-
 	onMounted(() => {
-		tableRef.value?.setDtColumns(dtColumns.value.join(" "))
-	})
+		tableRef.value?.setDtColumns(dtColumns.value.join(" "));
+	});
 
 	const stopDtColumnsWatch = watch(
 		dtColumns,
-		(newVal) => {
-			tableRef.value?.setDtColumns(newVal.join(" "));
-		},
-		{ immediate: true }
+		(newVal) => tableRef.value?.setDtColumns(newVal.join(" ")),
+		{ immediate: true },
 	);
 
-	onBeforeUnmount(() => {
-		if (stopDtColumnsWatch)
-			stopDtColumnsWatch.stop();
-	})
+	onBeforeUnmount(() => stopDtColumnsWatch());
+
+	defineExpose({ reload, reloadFilters });
 </script>
 
 <template>
-	<!-- <div class="flex gap-12"> -->
 	<div class="bc-table grow-1">
 		<bc-table-header
 			:is-filter-open="isFilterOpen"
-			:filters="props.filters"
-			:active-count="activeCount"
+			:filters="filterDefs"
+			:model-value="(filterValues as any)"
+			:active-count="activeFilterCount"
 			@toggle-filter="isFilterOpen = !isFilterOpen"
 			@close-filter="isFilterOpen = false"
-			@apply="(v) => { activeCount = Object.values(v).filter(Boolean).length; emit('filter', v); isFilterOpen = false; }"
-			@clear="() => { activeCount = 0; emit('filter-clear'); isFilterOpen = false; }"
+			@apply="(v) => { onFilter(v); isFilterOpen = false; }"
+			@clear="() => { onFilterClear(); isFilterOpen = false; }"
 		/>
 
 		<bc-data-table
@@ -97,31 +106,30 @@
 			:sort-state="sortState"
 			:on-sort="toggleSort"
 			:actions="props.actions"
-			:loading="props.loading"
+			:loading="loading"
 			:selectable="props.selectable"
 			ref="tableRef"
-			@row-click="(row) => emit('row-click', row)"
+			@row-click="(row) => { onRowOpen(String(row.id)); emit('row-click', row); }"
 			@cell-click="(payload) => emit('cell-click', payload)"
 			@action="(payload) => emit('action', payload)"
 		>
-			<template 
-				v-for="col in tableHeader" 
-				:key="col.key" 
+			<template
+				v-for="col in tableHeader"
+				:key="col.key"
 				v-slot:[`cell-${col.key}`]="scope"
 			>
-				<slot :name="`cell-${col.key}`" v-bind="(scope as any)"></slot>
+				<slot :name="`cell-${col.key}`" v-bind="(scope as any)" />
 			</template>
 
 			<template #cell="scope">
-				<slot name="cell" v-bind="(scope as any)"></slot>
+				<slot name="cell" v-bind="(scope as any)" />
 			</template>
 
 			<template v-for="act in (props.actions ?? [])" :key="act.key" v-slot:[`action-${act.key}`]="scope">
-				<slot :name="`action-${act.key}`" v-bind="(scope as any)"></slot>
+				<slot :name="`action-${act.key}`" v-bind="(scope as any)" />
 			</template>
-
 		</bc-data-table>
-		
+
 		<bc-table-footer
 			:row-count="displayRowCount"
 			:range-start="displayRangeStart"
@@ -134,15 +142,6 @@
 			@update:current-page="onPageChange"
 		/>
 	</div>
-
-		<!-- <transition name="bc-filter-slide">
-			<div v-if="isFilterOpen" class="bc-table-filter">
-				<h1>hello</h1>
-				<input type="text">
-				<button>12</button>
-			</div>
-		</transition> -->
-	<!-- </div> -->
 </template>
 
 <style>
@@ -177,14 +176,6 @@
 		padding: 14px 24px;
 	}
 
-	/* Filter */
-/* 
-	.bc-table-filter {
-		width: 320px;
-		flex-shrink: 0;
-		overflow: hidden;
-	} */
-
 	.bc-filter-slide-enter-active,
 	.bc-filter-slide-leave-active {
 		transition: width 0.3s ease, opacity 0.3s ease;
@@ -203,4 +194,3 @@
 		opacity: 1;
 	}
 </style>
-

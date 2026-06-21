@@ -14,6 +14,8 @@
 		loading?: boolean;
 		disabled?: boolean;
 		variant?: EModalVariant;
+		/** Группы «хотя бы одно»: [['fieldA', 'fieldB'], ...] */
+		requiredOr?: string[][];
 	}
 
 	interface BcFormModalEmits {
@@ -23,11 +25,12 @@
 	}
 
 	const props = withDefaults(defineProps<BcFormModalProps>(), {
-		title: undefined,
-		submitText: undefined,
-		loading: false,
-		disabled: false,
-		variant: EModalVariant.RIGHT_SLIDE,
+		title:       undefined,
+		submitText:  undefined,
+		loading:     false,
+		disabled:    false,
+		variant:     EModalVariant.RIGHT_SLIDE,
+		requiredOr:  undefined,
 	});
 
 	const emit = defineEmits<BcFormModalEmits>();
@@ -74,6 +77,7 @@
 				:show-submit="false"
 				:loading="loading"
 				:disabled="disabled"
+				:required-or="requiredOr"
 				@update:model-value="onFormUpdate"
 				@submit="onSubmit"
 			>
@@ -106,6 +110,5 @@
 	.bc-form-modal__footer {
 		display: flex;
 		justify-content: flex-end;
-		padding: 16px 24px;
 	}
 </style>

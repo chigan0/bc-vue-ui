@@ -273,6 +273,7 @@
 	.bc-data-table{
 		overflow-x: auto;
 		border: 1px solid #E5E7EB;
+		border-top: 0;
 	}
 
 	.bc-data-table__container {

@@ -19,6 +19,7 @@ export default {
   multiSelect: {
     placeholder: 'Выберите...',
     search: 'Поиск...',
+    searchHint: 'Введите значение для поиска',
     selectAll: 'Выбрать все',
     deselectAll: 'Снять все',
     notFound: 'Ничего не найдено',

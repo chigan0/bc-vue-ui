@@ -1,13 +1,22 @@
-import { ref, computed, onMounted, onBeforeUnmount, nextTick } from "vue";
+import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
 import type { OptionKey, BcMultiSelectProps } from "./types";
+import { useFieldError } from "../composables/useFieldError";
+import { validationMessages } from "../input/validators/rules";
+import { t } from "../../core/i18n";
+
+type EmitFn = {
+	(e: "update:modelValue", value: OptionKey[]): void;
+	(e: "search", value: string): void;
+	(e: "open"): void;
+};
 
 export function useMultiSelect<T>(
 	props: BcMultiSelectProps<T>,
-	emit: (e: "update:modelValue", value: OptionKey[]) => void,
+	emit:  EmitFn,
 ) {
 	const containerRef = ref<HTMLElement | null>(null);
-	const panelRef = ref<HTMLElement | null>(null);
-	const searchRef = ref<HTMLInputElement | null>(null);
+	const panelRef     = ref<HTMLElement | null>(null);
+	const searchRef    = ref<HTMLInputElement | null>(null);
 
 	const isOpen = ref(false);
 	const search = ref("");
@@ -17,7 +26,9 @@ export function useMultiSelect<T>(
 	// ==============================
 
 	const getKey = (option: T): OptionKey => {
-		return props.optionKey ? props.optionKey(option) : (option as Record<string, unknown>)["key"] as OptionKey;
+		return props.optionKey
+			? props.optionKey(option)
+			: (option as Record<string, unknown>)["key"] as OptionKey;
 	};
 
 	const getLabel = (option: T): string => {
@@ -36,7 +47,7 @@ export function useMultiSelect<T>(
 	});
 
 	const filteredOptions = computed(() => {
-		if (!search.value) return props.options;
+		if (!search.value || props.localSearch === false) return props.options;
 		const q = search.value.toLowerCase();
 		return props.options.filter(o => getLabel(o).toLowerCase().includes(q));
 	});
@@ -54,10 +65,29 @@ export function useMultiSelect<T>(
 		return props.options.length > 0 && selected.value.length === props.options.length;
 	});
 
-	const isValid = computed(() => {
-		if (props.min != null && selected.value.length < props.min) return false;
-		if (props.max != null && selected.value.length > props.max) return false;
-		return true;
+	// ==============================
+	// Error / Validation
+	// ==============================
+
+	const getError = (): string | null => {
+		const count = selected.value.length;
+		if (props.required && count === 0)          return validationMessages.required();
+		if (props.min != null && count < props.min) return t('bc.multiSelect.min', { min: props.min });
+		return null;
+	};
+
+	const { finalError, isValidRef, isValid, validate, resetError } = useFieldError(
+		() => props.modelValue,
+		() => props.externalErrorMessage ?? null,
+		getError,
+	);
+
+	// ==============================
+	// Search emit
+	// ==============================
+
+	watch(search, (q: string) => {
+		if (props.searchable && isOpen.value) emit('search', q);
 	});
 
 	// ==============================
@@ -73,11 +103,7 @@ export function useMultiSelect<T>(
 	const selectAll = () => {
 		if (!isInteractive()) return;
 		const allKeys = props.options.map(o => getKey(o));
-		if (props.max != null) {
-			selected.value = allKeys.slice(0, props.max);
-		} else {
-			selected.value = allKeys;
-		}
+		selected.value = props.max != null ? allKeys.slice(0, props.max) : allKeys;
 	};
 
 	const deselectAll = () => {
@@ -113,9 +139,15 @@ export function useMultiSelect<T>(
 		selected.value = [];
 	};
 
+	const reset = () => {
+		selected.value = [];
+		resetError();
+	};
+
 	const open = () => {
 		if (props.disabled || props.readonly) return;
 		isOpen.value = true;
+		emit('open');
 		nextTick(() => {
 			searchRef.value?.focus();
 			calculatePosition();
@@ -125,6 +157,7 @@ export function useMultiSelect<T>(
 	const close = () => {
 		isOpen.value = false;
 		search.value = "";
+		validate(true); // validate on "blur" (dropdown close), force=true since "opened" = touched
 	};
 
 	const toggleOpen = () => {
@@ -138,17 +171,17 @@ export function useMultiSelect<T>(
 	const calculatePosition = () => {
 		if (!containerRef.value || !panelRef.value) return;
 
-		const rect = containerRef.value.getBoundingClientRect();
-		const spaceBelow = window.innerHeight - rect.bottom;
-		const spaceAbove = rect.top;
+		const rect        = containerRef.value.getBoundingClientRect();
+		const spaceBelow  = window.innerHeight - rect.bottom;
+		const spaceAbove  = rect.top;
 		const panelHeight = Math.min(280, Math.max(spaceBelow, spaceAbove) - 10);
 
 		if (spaceBelow >= 280 || spaceBelow >= spaceAbove) {
-			panelRef.value.style.top = `${rect.height + 4}px`;
+			panelRef.value.style.top    = `${rect.height + 4}px`;
 			panelRef.value.style.bottom = "auto";
 		} else {
 			panelRef.value.style.bottom = `${rect.height + 4}px`;
-			panelRef.value.style.top = "auto";
+			panelRef.value.style.top    = "auto";
 		}
 
 		panelRef.value.style.maxHeight = `${panelHeight}px`;
@@ -169,12 +202,12 @@ export function useMultiSelect<T>(
 	};
 
 	onMounted(() => {
-		document.addEventListener("click", handleClickOutside);
+		document.addEventListener("click",   handleClickOutside);
 		document.addEventListener("keydown", handleKeydown);
 	});
 
 	onBeforeUnmount(() => {
-		document.removeEventListener("click", handleClickOutside);
+		document.removeEventListener("click",   handleClickOutside);
 		document.removeEventListener("keydown", handleKeydown);
 	});
 
@@ -189,7 +222,11 @@ export function useMultiSelect<T>(
 		selectedOptions,
 		isLimitReached,
 		isAllSelected,
+		finalError,
+		isValidRef,
 		isValid,
+		validate,
+		reset,
 		getKey,
 		getLabel,
 		isSelected,

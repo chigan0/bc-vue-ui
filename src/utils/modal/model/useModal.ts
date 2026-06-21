@@ -62,6 +62,9 @@ export function useModal(props: ModalProps, emit: ModalEmit) {
 		focusLayer = null;
 	};
 
+	const showConfirmModal = ref(false);
+	let pendingTrigger: 'icon' | 'overlay' | 'esc' | null = null;
+
 	const switchModal = (state: boolean | null = null) => {
 		const prev = modalState.value;
 
@@ -76,12 +79,33 @@ export function useModal(props: ModalProps, emit: ModalEmit) {
 		emit('update:modelValue', modalState.value);
 	};
 
-	const handleClose = (trigger: 'icon' | 'overlay' | 'esc') => {
+	const doClose = (trigger: 'icon' | 'overlay' | 'esc') => {
 		switchModal(false);
 		if (trigger === 'icon') emit('close:icon');
 		else if (trigger === 'overlay') emit('close:overlay');
 		else if (trigger === 'esc') emit('close:esc');
 		emit('close:trigger', trigger);
+	};
+
+	const handleClose = (trigger: 'icon' | 'overlay' | 'esc') => {
+		if (props.confirmClose) {
+			pendingTrigger = trigger;
+			showConfirmModal.value = true;
+			return;
+		}
+		doClose(trigger);
+	};
+
+	const confirmAndClose = () => {
+		const trigger = pendingTrigger ?? 'icon';
+		pendingTrigger = null;
+		showConfirmModal.value = false;
+		doClose(trigger);
+	};
+
+	const cancelClose = () => {
+		pendingTrigger = null;
+		showConfirmModal.value = false;
 	};
 
 	onMounted(() => {
@@ -98,5 +122,5 @@ export function useModal(props: ModalProps, emit: ModalEmit) {
 		if (modalState.value) closeLayers();
 	});
 
-	return { modalState, currentZ, isMounted, resolvedVariant, footerRef, modalBody, switchModal, handleClose };
+	return { modalState, currentZ, isMounted, resolvedVariant, footerRef, modalBody, switchModal, handleClose, showConfirmModal, confirmAndClose, cancelClose };
 }

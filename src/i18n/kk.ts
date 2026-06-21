@@ -19,6 +19,7 @@ export default {
   multiSelect: {
     placeholder: 'Таңдаңыз...',
     search: 'Іздеу...',
+    searchHint: 'Іздеу үшін мән енгізіңіз',
     selectAll: 'Барлығын таңдау',
     deselectAll: 'Барлығын алу',
     notFound: 'Ештеңе табылмады',

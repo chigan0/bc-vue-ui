@@ -1,29 +1,32 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from "vue";
-import type { PropsInterface, OptionKey, Emits, Option } from "./BcDropdown.type"
+import type { PropsInterface, OptionKey, Emits, Option } from "./BcDropdown.type";
 import { t } from '../../core/i18n';
+import { useFieldError } from '../composables/useFieldError';
 
 export function useDropdown(props: PropsInterface, emit: Emits) {
 	// ==============================================================
 	// 					Refs & Reactive State
 	// ==============================================================
-	const dropDownRef = ref<HTMLElement | null>(null);
+	const dropDownRef      = ref<HTMLElement | null>(null);
 	const dropDownPanelRef = ref<HTMLElement | null>(null);
-	const isOpen = ref<boolean>(props.defaultState ?? false);
-	const searchQuery = ref<string>('');
+	const isOpen           = ref<boolean>(props.defaultState ?? false);
+	const searchQuery      = ref<string>('');
 
 	// ==============================================================
 	// 					Computed
 	// ==============================================================
 	const selectedKey = computed<OptionKey | null>({
 		get: () => props.modelValue ?? null,
-		set: (value) => emit("update:modelValue", value)
+		set: (value) => emit("update:modelValue", value),
 	});
 
 	const currentPlaceholder = computed(() => {
 		const found = props.options.find(
 			(option) => getOptionKey(option) === selectedKey.value
 		);
-		return found ? getOptionPlaceholder(found) : props.placeholder ?? t('bc.dropdown.placeholder');
+		return found
+			? getOptionPlaceholder(found)
+			: props.placeholder ?? t('bc.dropdown.placeholder');
 	});
 
 	const filteredOptions = computed(() => {
@@ -39,35 +42,9 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	});
 
 	// ==============================================================
-	// 					Methods - State Management
+	// 					Resolvers
 	// ==============================================================
-	const setIsOpenState = (state: boolean | null = null) => {
-		if (!props.readonly){
-			const next = state === null ? !isOpen.value : state;
-			isOpen.value = next;
-			if (!next) searchQuery.value = '';
-			if (isOpen.value) nextTick(() => calculateDropdownMetrics());
-		}
-	};
-
-	const isActive = (key: OptionKey) => key === selectedKey.value;
-	const open = () => setIsOpenState(true);
-	const close = () => setIsOpenState(false);
-
-	const reset = () => {
-		selectedKey.value = null;
-		close();
-	};
-
-	const choice = (option: Option) => {
-		selectedKey.value = getOptionKey(option);
-		errorMessage.value = null;
-		close();
-	};
-
-	const getOptionKey = (option: Option): OptionKey => {
-		return option[props.keyAttr ?? "key"];
-	};
+	const getOptionKey = (option: Option): OptionKey => option[props.keyAttr ?? "key"];
 
 	const getOptionPlaceholder = (option: Option): string => {
 		const raw = option[props.placeholderAttr ?? "placeholder"];
@@ -77,23 +54,46 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	// ==============================================================
 	// 					Validation
 	// ==============================================================
-	const errorMessage = ref<string | null>(null);
-
-	const isValid = (): boolean => {
-		if (props.required && selectedKey.value == null) return false;
-		return true;
+	const getError = (): string | null => {
+		if (props.required && selectedKey.value == null)
+			return t('bc.validation.requiredSelect');
+		return null;
 	};
 
-	const validate = (force = false): boolean => {
-		if (!force && !isOpen.value) return true;
+	const { finalError, isValid, validate, resetError } = useFieldError(
+		() => props.modelValue,
+		() => props.externalErrorMessage ?? null,
+		getError,
+	);
 
-		if (isValid()) {
-			errorMessage.value = null;
-			return true;
+	// ==============================================================
+	// 					Methods - State Management
+	// ==============================================================
+	const setIsOpenState = (state: boolean | null = null) => {
+		if (props.readonly) return;
+		const next = state === null ? !isOpen.value : state;
+		const wasOpen = isOpen.value;
+		isOpen.value = next;
+		if (!next) {
+			searchQuery.value = '';
+			if (wasOpen) validate(true); // validate on "blur" (close), force=true since "opened" = touched
 		}
+		if (isOpen.value) nextTick(() => calculateDropdownMetrics());
+	};
 
-		errorMessage.value = t('bc.validation.requiredSelect');
-		return false;
+	const isActive = (key: OptionKey) => key === selectedKey.value;
+	const open     = () => setIsOpenState(true);
+	const close    = () => setIsOpenState(false);
+
+	const reset = () => {
+		selectedKey.value = null;
+		resetError();
+		close();
+	};
+
+	const choice = (option: Option) => {
+		selectedKey.value = getOptionKey(option);
+		close();
 	};
 
 	// ==============================================================
@@ -110,68 +110,53 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	// ==============================================================
 	// 					Render Logic
 	// ==============================================================
-	const topWindow = (dropDownPanelRef: HTMLElement) => {
-		dropDownPanelRef.classList.remove('bc-dropdown-panel--bottom');
-		dropDownPanelRef.classList.add('bc-dropdown-panel--top');
+	const topWindow = (el: HTMLElement) => {
+		el.classList.remove('bc-dropdown-panel--bottom');
+		el.classList.add('bc-dropdown-panel--top');
 	};
 
-	const bottomWindow = (dropDownPanelRef: HTMLElement) => {
-		dropDownPanelRef.classList.remove('bc-dropdown-panel--top');
-		dropDownPanelRef.classList.add('bc-dropdown-panel--bottom');
+	const bottomWindow = (el: HTMLElement) => {
+		el.classList.remove('bc-dropdown-panel--top');
+		el.classList.add('bc-dropdown-panel--bottom');
 	};
 
 	const calculateDropdownMetrics = () => {
 		if (!dropDownRef.value || !dropDownPanelRef.value) return;
 
 		const desiredSize = props.maxSizeOnPx || 240;
-		const minSize = props.minSizeOnPx || 100;
+		const minSize     = props.minSizeOnPx || 100;
+		const rect        = dropDownRef.value.getBoundingClientRect();
+		const spaceAbove  = rect.top;
+		const spaceBelow  = window.innerHeight - rect.bottom;
 
-		const rect = dropDownRef.value.getBoundingClientRect();
-		const windowHeight = window.innerHeight;
+		let finalSize: number;
+		let position: 'top' | 'bottom';
 
-		const spaceAbove = rect.top;
-		const spaceBelow = windowHeight - rect.bottom;
-
-		let finalSize = desiredSize;
-		let position: 'top' | 'bottom' = 'bottom';
-
-		// Логика выбора позиции
 		switch (true) {
 			case spaceBelow >= desiredSize:
-				finalSize = desiredSize;
-				position = 'bottom';
-				break;
-
+				finalSize = desiredSize; position = 'bottom'; break;
 			case spaceAbove >= desiredSize:
-				finalSize = desiredSize;
-				position = 'top';
-				break;
-
+				finalSize = desiredSize; position = 'top'; break;
 			default:
 				if (spaceBelow >= spaceAbove) {
 					finalSize = Math.max(minSize, Math.min(spaceBelow - 10, desiredSize));
-					position = 'bottom';
+					position  = 'bottom';
 				} else {
 					finalSize = Math.max(minSize, Math.min(spaceAbove - 10, desiredSize));
-					position = 'top';
+					position  = 'top';
 				}
 		}
 
 		(position === 'bottom') ? bottomWindow(dropDownPanelRef.value) : topWindow(dropDownPanelRef.value);
-
-		// Устанавливаем высоту
 		dropDownPanelRef.value.style.maxHeight = `${finalSize}px`;
 
-		// Рассчёт отступа: высота .bc-dropdown + 5px
 		const dropdownHeight = rect.height + 5;
 		if (position === 'bottom') {
-			dropDownPanelRef.value.style.top = `${dropdownHeight}px`;
+			dropDownPanelRef.value.style.top    = `${dropdownHeight}px`;
 			dropDownPanelRef.value.style.bottom = 'auto';
-		} 
-		
-		else {
+		} else {
 			dropDownPanelRef.value.style.bottom = `${dropdownHeight}px`;
-			dropDownPanelRef.value.style.top = 'auto';
+			dropDownPanelRef.value.style.top    = 'auto';
 		}
 	};
 
@@ -182,19 +167,13 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		if (val && isOpen.value) isOpen.value = false;
 	});
 
-	watch(isOpen, (open, wasOpen) => {
-		if (wasOpen && !open && props.required && selectedKey.value == null) {
-			errorMessage.value = t('bc.validation.requiredSelect');
-		}
-	});
-
 	onMounted(() => {
-		document.addEventListener("click", handleClickOutside);
+		document.addEventListener("click",   handleClickOutside);
 		document.addEventListener("keydown", pressedEsc);
 	});
 
 	onBeforeUnmount(() => {
-		document.removeEventListener("click", handleClickOutside);
+		document.removeEventListener("click",   handleClickOutside);
 		document.removeEventListener("keydown", pressedEsc);
 	});
 
@@ -217,7 +196,7 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		close,
 		reset,
 		choice,
-		errorMessage,
+		finalError,
 		isValid,
 		validate,
 	};

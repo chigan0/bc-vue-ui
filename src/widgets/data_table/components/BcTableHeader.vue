@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { ref, computed, reactive, onBeforeUnmount } from 'vue';
+	import { ref, computed, reactive, watch, onBeforeUnmount } from 'vue';
 	import { FunnelIcon } from '@heroicons/vue/24/outline';
 	import { MagnifyingGlassIcon } from '@heroicons/vue/24/solid';
 	import { BcInput, BcBtn, BcDropdown, debounce } from '../../../utils';
@@ -11,6 +11,7 @@
 		isFilterOpen?: boolean;
 		filters?:      TableFilters;
 		activeCount?:  number;
+		modelValue?:   TableFilterValues;
 	}>();
 
 	const emit = defineEmits<{
@@ -38,10 +39,26 @@
 	});
 
 	const hasLowFilters    = computed(() => Object.keys(lowFilters.value).length > 0);
+	const hasHighFilters   = computed(() => Object.keys(highFilters.value).length > 0);
+	const hasFilters       = computed(() => hasHighFilters.value || hasLowFilters.value);
 	const lowActiveCount   = computed(() => Object.values(lastLowValues).filter(v => v !== null && v !== undefined).length);
 
 	const highValues    = reactive<TableFilterValues>({});
 	const lastLowValues = reactive<TableFilterValues>({});
+
+	watch(highFilters, (filters) => {
+		for (const key of Object.keys(filters)) {
+			highValues[key] = (props.modelValue?.[key] ?? highValues[key]) ?? null;
+		}
+	}, { immediate: true });
+
+	watch(lowFilters, (filters) => {
+		for (const key of Object.keys(filters)) {
+			if (props.modelValue?.[key] != null) {
+				lastLowValues[key] = props.modelValue[key];
+			}
+		}
+	}, { immediate: true });
 
 	const onHighChange = () => {
 		emit('apply', { ...highValues, ...lastLowValues });
@@ -70,7 +87,7 @@
 
 <template>
 	<div class="bc-table-header">
-		<div class="bc-table-container flex-between-y-center py-12 px-24">
+		<div class="flex-between-y-center" :class="hasFilters ? 'bc-table-container' : 'p-0'">
 			<div class="table-header__inputs">
 				<template v-for="(filter, key) in highFilters" :key="key">
 					<bc-dropdown
@@ -118,6 +135,7 @@
 			<div ref="filterRef" class="bc-table-hf p-20" v-show="isFilterOpen && hasLowFilters">
 				<bc-table-filter
 					:filters="lowFilters"
+					:model-value="lastLowValues"
 					@apply="onLowApply"
 					@clear="onLowClear"
 				/>

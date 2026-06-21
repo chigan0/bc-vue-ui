@@ -1,4 +1,6 @@
-import type { TableColumn, TableRow, TableFilters } from "./table.type";
+import type { TableColumn, TableRow } from "./table.type";
+import type { LoadResult, FilterLoadResult } from "./result.type";
+import type { StorageType } from "../../../utils";
 
 export interface BCDataTableExpose {
 	setDtColumns: (columns: string) => void;
@@ -22,12 +24,12 @@ export interface BcTablePagination {
 }
 
 export interface BcTableProps<T extends TableRow = TableRow> {
-	schema:       TableColumn<T>[];
-	rows:         T[];
-	selectable?:  boolean;
-	showPerPage?: boolean;
-	loading?:     boolean;
-	actions?:     TableAction[];
-	filters?:     TableFilters;
-	pagination?:  BcTablePagination;
+	schema:        TableColumn<T>[];
+	loader:        (params: { page: number; filters?: Record<string, unknown> }) => Promise<LoadResult<T>>;
+	filterLoader?: () => Promise<FilterLoadResult>;
+	selectable?:   boolean;
+	showPerPage?:  boolean;
+	actions?:      TableAction[];
+	storageKey?:   string;
+	storageType?:  StorageType;
 }

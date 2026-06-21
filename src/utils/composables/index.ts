@@ -4,5 +4,6 @@ export * from "./useFocusStack";
 export * from "./useUrlStorage";
 export * from "./useLocalStorage";
 export * from "./useI18nList";
+export * from "./useFieldError";
 export * from "./schemaForm";
-export type * from "./types";
+export * from "./types";

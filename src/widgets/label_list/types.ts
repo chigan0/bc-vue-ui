@@ -4,4 +4,5 @@ export interface LabelListField {
 	copy?: boolean;
 	children?: LabelListField[];
 	info?: string;
+	key?: string;
 }

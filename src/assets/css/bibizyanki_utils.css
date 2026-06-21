@@ -38,6 +38,8 @@
 	flex-wrap: wrap-reverse;
 }
 
+.list-style-none { list-style: none; }
+
 /* 
    2. FLEX ALIGNMENT
    Justify-content & align-items utilities
@@ -965,6 +967,7 @@
 .font-0d6 { font-size: 0.65rem; }
 .font-0d69 { font-size: 0.69rem; }
 .font-0d75 { font-size: 0.75rem; }
+.font-0d812 { font-size: 0.812rem; }
 .font-0d875 { font-size: 0.875rem; }
 .font-0d9375 { font-size: 0.9375rem; }
 .font-0d9735 { font-size: 0.9735rem; }

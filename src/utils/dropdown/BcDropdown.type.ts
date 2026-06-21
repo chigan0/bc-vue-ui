@@ -20,6 +20,7 @@ export interface PropsInterface {
 	localSearch?: boolean;
 	loading?: boolean;
 	searchHint?: string;
+	externalErrorMessage?: string | null;
 }
 
 export interface Emits{
