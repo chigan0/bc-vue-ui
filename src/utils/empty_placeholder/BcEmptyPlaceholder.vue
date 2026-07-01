@@ -33,8 +33,8 @@
 		</div>
 
 		<div class="bc-empty-placeholder__body">
-			<h4>{{ title ?? t('bc.emptyPlaceholder.title') }}</h4>
-			<span class="text-center ln-heigh line-h-p130">{{ subtitle ?? t('bc.emptyPlaceholder.subtitle') }}</span>
+			<h4>{{ title ?? t('bc.table.emptyTitle') }}</h4>
+			<span class="text-center ln-heigh line-h-p130">{{ subtitle ?? t('bc.table.subtitle') }}</span>
 		</div>
 
 		<slot />

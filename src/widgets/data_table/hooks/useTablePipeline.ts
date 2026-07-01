@@ -32,7 +32,7 @@ export function useTablePipeline<T extends TableRow>(
 	const pendingOpenId = ref<string | null>(openedRowStorage?.init() ?? null);
 
 	const page          = ref(Number(pageStorage?.init('1')) || 1);
-	const loading       = ref(false);
+	const loading       = ref(true);
 	const filterLoading = ref(false);
 	const error         = ref<string | undefined>();
 	const filterError   = ref<string | undefined>();

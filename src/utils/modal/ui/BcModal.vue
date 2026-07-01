@@ -148,7 +148,7 @@
 	:is(.right-slide, .left-slide) {
 		height: 100%;
 		width: 100%;
-		max-width: 560px;
+		max-width: var(--bc-slide-max-width, 560px);
 		max-height: unset;
 	}
 

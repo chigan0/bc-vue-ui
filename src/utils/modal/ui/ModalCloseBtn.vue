@@ -1,7 +1,8 @@
 <template>
 	<div class="modal-close-btn c-pointer">
-		<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="64" height="64" viewBox="0 0 64 64">
-			<image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAABIhJREFUeF7Vm9urFVUcxz8H8UESs8uLgqbSgwQWQi/eNS1QK0Ht+BLWiz6IvvgqCP4BgqAgPSRij0GUGaV2s6cgFEqNk5aWdztCF8ouWDjfwxqYM+49e61ZvzV79no5HPas2b/PZ//WzG9mrTXE+DYReBFYDEwGbgEfAl+WjhuUf+cDS4GHgJvACeB6Mfihwj+CPgLM7kB3AngduDEg5E8Ch4AlpXj/B94EdgJ/6LNcwDL3S0+qALwMrAB+armEZ90v/UhFnF8By4G7EiDokczYTA+wtksQvLJ1qgfLAWCHBLwKvOXRIT/kR5cJ+tumFgKvuP8FpknAG9nY3hpIomGg4aCMaEMLhc9jXi8BbwMba1BcdRJ+qNHXsktdeMWwTQL2A9trRnTFSbhUs39stxh4ffewBLwMvBcRSb8yIRb+HvCEBEzIJJwBno6QcM1lwvcR5wjpGguv79KFf3NeBzwFfJENh8dCoigdKwnPARcjzuHT1QJeMS7Mhv6dYiX4TFYCfww87hNFl2NUOq/Mxta3Eeeo6qrSVjE+GnF+wesONlYSFwXofwsJt10mWEswh+8koK0SksB3E2ApQcPhfES6qmsy+CoBVhJ+dsOhroSk8L0EWEpQJpwLzITk8D4CLCWsAs56SmgE3leAlYRRd4vsJaEx+BABTUloFD5UgKUEDYdvSsOhcfg6Aqwk/AI8D5x2EvoCX1eApYQXgP+sy1vPC+3YYeVSOKSvRdn8u/vCKSFfXDp2XG0fep4YAVaZEBpz8fgo+NgMyAOxyIQ6EqLhrQT0IxNM4C0FNCnBDN5aQBMSTOFTCEgpwRw+lYAUEpLApxSQS/jec56u6i6g1+4LytPadW4bnfrE1gFVcai8/Qx4ODLYu8Bq99Y68lQPdk8lwKK2L0b7J7A2e5t7ytpACgHW8DmzJGj1ioaVWbMWkAo+mQRLAanhixJecteX6EywEtAUfA6sC6OGgy6yUc1CQNPwRQnKhE9jDMQK6Be8mYQYARbwWmCh9Ygxk50aDlrj8EmdTKgrwAI+L281Gx07Ky0J69x5gjzUEWAJn6/atHip8pfLBMn0bqECUsDnwVpJUCZoraBXCxGQEt5Swj/ZFNwG4AMfA74CmoC3lqClf8d6SfAR0CS8pQStBJWE96sk9BLQD/hGJVQJ6Ce8tYRXgKOdMqGbgDbANyKhk4A2wVtLGC6vii0LaCO8tYRNwLv5SYsC2gyfTEIuQPB6rPTZadHtrnLBrcBMva9IFaMefGKW9eoWqQeo4xIgaK3WmNGraKj4vCn4YibESvgNmCsBu7N1AnsGCN5Swl4J0K8/r6aApn/5cpixw2FEAvQsXbVdrt9jvtdvEyPhbwn4tcbsTbK5ul60XT6vK2FUAjTRoI2Tvq1t8DHXhGMS8Bpw2JO+32O+V5ihmbBWArRnSG9QtIuiqrUdPrRYGrdnSLXAQUBlYqfnAz1Jbcn22Wn5+yC0OW4j+KIOwWq32D5gl3aPlmG1eWpNNiRmuY6am/8I+HoQqDvEqI1R2sg13X32XbY77h1AXGPtPmEGOuT+LwsSAAAAAElFTkSuQmCC" x="0" y="0" width="64" height="64"/>
+		<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<line x1="18" y1="6" x2="6" y2="18" />
+			<line x1="6" y1="6" x2="18" y2="18" />
 		</svg>
 	</div>
 </template>
@@ -17,10 +18,18 @@
 		background: #fff;
 		border-radius: 50%;
 		box-shadow: 0px 4px 20px 0px #00000012;
-		padding: var(--close-p, 10px);
+		padding: var(--close-p, 6px);
 		display: flex;
 		justify-content: center;
 		align-items: center;
+		color: #6B7280;
+		transition: color .15s;
+		color: #111827;
+
+		/* &:hover {
+			color: #111827;
+			transform: scale(1.05);
+		} */
 	}
 
 	.modal-close-btn svg {

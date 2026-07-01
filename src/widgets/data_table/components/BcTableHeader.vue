@@ -155,11 +155,10 @@
 	}
 
 	.table-header__inputs {
-		display: flex;
-		align-items: center;
-		justify-content: flex-start;
+		width: 70%;
+		display: grid;
+		grid-template-columns: repeat(3, 250px);
 		gap: 8px;
-		flex-wrap: wrap;
 	}
 
 	.table-header__action-el{
@@ -173,7 +172,6 @@
 		--dropdown-padding: 0 14px;
 		--dropdown-height: 36px;
 		--dropdown-min-height: 0px;
-		min-width: 160px;
 	}
 
 	.table-header__vis-el{

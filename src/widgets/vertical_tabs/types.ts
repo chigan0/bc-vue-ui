@@ -7,4 +7,5 @@ export interface VerticalTabItem {
 	children?:    VerticalTabItem[];
 	emptyLabel?:  string;
 	templateKey?: string;
+	meta?:        Record<string, unknown>;
 }

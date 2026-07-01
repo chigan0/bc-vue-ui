@@ -48,7 +48,8 @@
 			<template v-for="field in visibleFields" :key="field.key">
 				<!-- Custom slot override -->
 				<div v-if="$slots[`field-${field.key}`]" class="bc-form-create__row">
-					<label class="bc-form-create__label">
+					<slot v-if="$slots[`label-${field.key}`]" :name="`label-${field.key}`" :field="field" />
+					<label v-else class="bc-form-create__label">
 						{{ field.label }}
 						<span v-if="field.required" class="bc-form-create__required">*</span>
 					</label>
@@ -60,6 +61,7 @@
 							:value="getFieldValue(field.key)"
 							:update="(val: unknown) => updateField(field.key, val)"
 							:error="groupErrors[field.key] ?? null"
+							:set-ref="setFieldRef(field.key)"
 						/>
 					</div>
 				</div>

@@ -170,7 +170,7 @@
 					<div class="bc-data-table__empty-circle">
 						<inbox-icon class="bc-data-table__empty-icon"/>
 					</div>
-					<p class="font-0d875 sub-text">{{ t('bc.emptyPlaceholder.title') }}</p>
+					<p class="font-0d875 sub-text">{{ t('bc.table.emptyTitle') }}</p> 
 				</div>
 
 				<div
