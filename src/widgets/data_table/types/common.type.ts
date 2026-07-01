@@ -15,6 +15,7 @@ export interface TableAction {
 	icon?: Component;
 	color?: string;
 	visible?: (row: Record<string, unknown>) => boolean;
+	meta?: Record<string, unknown>;
 }
 
 export interface BcTablePagination {

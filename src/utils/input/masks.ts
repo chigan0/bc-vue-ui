@@ -63,4 +63,17 @@ export const anyDeskMask: BcInputMask = {
 };
 
 /** Телефон КЗ: +7 (705)-284-20-40 */
-export const phoneKzMask = createMask('+7 (###)-###-##-##');
+export const phoneKzMask: BcInputMask = {
+	...createMask('+7 (###)-###-##-##'),
+	inputProps: {
+		type: 'digits',
+	},
+	format: (raw: string): string => {
+		const digits = raw.replace(/^\+7/, '').replace(/\D/g, '').slice(0, 10);
+		return createMask('+7 (###)-###-##-##').format(digits);
+	},
+	parse: (raw: string): string => {
+		const digits = raw.replace(/^\+7/, '').replace(/\D/g, '').slice(0, 10);
+		return digits ? `+7${digits}` : '';
+	},
+};
