@@ -3,21 +3,34 @@ import type { FileAccept, FileCategory } from './enums';
 export interface BcFileUploadProps {
 	accept?: FileAccept[];
 	multiple?: boolean;
+	/** Блокирует всё сразу — и зону добавления, и действия над файлами */
 	disabled?: boolean;
+	/** Блокирует только зону добавления файлов (клик/дроп), список остаётся активным */
+	uploadDisabled?: boolean;
+	/** Блокирует только действия над уже загруженными файлами (удалить/превью/открыть) */
+	filesDisabled?: boolean;
 	minFiles?: number;
 	maxFiles?: number;
 	maxSize?: number; // в MB (напр. 0.5, 1, 12, 100)
 	showFileList?: boolean;
+	/** Уже сохранённые на бэке файлы — показываются вместе с локально выбранными */
+	existingFiles?: Record<string, BcFileListItem>;
+	/** id файлов (локальных или из existingFiles), которые сейчас заняты снаружи — спиннер, удаление недоступно */
+	pendingIds?: Set<string> | string[];
+	/** Скрыть зону добавления файлов целиком — только список (для режима просмотра) */
+	hideDropzone?: boolean;
 }
 
 export interface BcFileUploadEmits {
 	(e: 'select', files: File[]): void;
+	(e: 'remove-existing', id: string): void;
 }
 
 // Минимальный формат для отображения (например данные с бэка)
 export interface BcFileListItem {
 	name: string;
 	url: string;
+	size?: number; // в байтах, если известен
 	type?: 'image' | 'video' | 'document' | 'other';
 }
 

@@ -8,7 +8,7 @@ export function useLocalStorage(key: string): StorageAdapter {
 
 	const update = (value: string): void => {
 		localStorage.setItem(key, value);
-	};
+	}; 
 
 	const remove = (): void => {
 		localStorage.removeItem(key);

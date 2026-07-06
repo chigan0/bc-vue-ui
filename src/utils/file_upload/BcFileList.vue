@@ -3,8 +3,9 @@
 	import type { BcFileItem, BcFileListItem } from './types';
 	import { Modal } from '../modal';
 	import { EModalVariant } from '../modal';
+	import { BcImg } from '../img';
 	import { ArrowsPointingOutIcon, ArrowTopRightOnSquareIcon, TrashIcon, DocumentTextIcon } from '@heroicons/vue/24/outline';
-	import { formatFileSize, isSimpleFile, isImageFile, getFileUrl } from './utils';
+	import { formatFileSize, isImageFile, getFileUrl } from './utils';
 
 	type FileEntry = BcFileItem | BcFileListItem;
 
@@ -12,6 +13,8 @@
 		files: Record<string, FileEntry> | FileEntry[];
 		removable?: boolean;
 		previewable?: boolean;
+		/** id файлов, которые сейчас заняты снаружи (например, идёт запрос) — рисуем спиннер, блокируем удаление */
+		pendingIds?: Set<string> | string[];
 	}>();
 
 	const emit = defineEmits<{
@@ -26,6 +29,9 @@
 		}
 		return props.files;
 	});
+
+	const pendingIdSet = computed(() => new Set(props.pendingIds ?? []));
+	const isPending = (id: string) => pendingIdSet.value.has(id);
 
 	const previewModalRef = ref<InstanceType<typeof Modal> | null>(null);
 	const previewSrc = ref<string | null>(null);
@@ -47,56 +53,68 @@
 
 <template>
 	<div class="bc-file-list">
-		<TransitionGroup tag="ul" name="list" class="bc-file-list__items flex gap-16 flex-wrap">
-			<li v-for="(file, id) in normalizedFiles" :key="id">
-				<!-- Картинки -->
-				<div v-if="isImageFile(file)" class="bc-file-list__preview p-rel">
-					<div class="bc-file-list__actions flex gap-4">
-						<div v-if="previewable" class="bc-file-list__action" @click="openPreview(file)">
-							<arrows-pointing-out-icon/>
+		<TransitionGroup tag="ul" name="list" class="bc-file-list__grid">
+			<li v-for="(file, id) in normalizedFiles" :key="id" class="bc-file-list__tile">
+				<slot name="file-item" :file="file" :id="String(id)" :remove="() => emit('remove', String(id))">
+
+					<!-- Картинки -->
+					<div
+						v-if="isImageFile(file)"
+						class="bc-file-list__card bc-file-list__card--image"
+						:class="{ 'is-pending': isPending(String(id)) }"
+						@click="previewable && !isPending(String(id)) && openPreview(file)"
+					>
+					<!-- 						<img :src="getFileUrl(file) ?? undefined" :alt="file.name" class="bc-file-list__img">
+ -->
+						<bc-img :src="getFileUrl(file) ?? ''" :alt="file.name" class="bc-file-list__img"/>
+
+						<div class="bc-file-list__overlay">
+							<p class="bc-file-list__overlay-name" :title="file.name">{{ file.name }}</p>
 						</div>
 
-						<div class="bc-file-list__action" @click="openInNewTab(file)">
-							<arrow-top-right-on-square-icon/>
+						<div v-if="isPending(String(id))" class="bc-file-list__spinner-wrap p-abs flex-center">
+							<span class="bc-file-list__spinner icon size-22 br-circle"/>
 						</div>
 
-						<div v-if="removable" class="bc-file-list__action" @click="emit('remove', String(id))">
-							<trash-icon/>
+						<div v-else class="bc-file-list__actions">
+							<div v-if="previewable" class="bc-file-list__action" @click.stop="openPreview(file)">
+								<arrows-pointing-out-icon/>
+							</div>
+							<div class="bc-file-list__action" @click.stop="openInNewTab(file)">
+								<arrow-top-right-on-square-icon/>
+							</div>
+							<div v-if="removable" class="bc-file-list__action bc-file-list__action--del" @click.stop="emit('remove', String(id))">
+								<trash-icon/>
+							</div>
 						</div>
 					</div>
 
-					<img :src="getFileUrl(file) ?? undefined" class="bc-file-list__img" @click="previewable && openPreview(file)">
-				</div>
+					<!-- Прочие файлы -->
+					<div
+						v-else
+						class="bc-file-list__card bc-file-list__card--doc"
+						:class="{ 'is-pending': isPending(String(id)) }"
+						@click="!isPending(String(id)) && openInNewTab(file)"
+					>
+						<document-text-icon class="bc-file-list__doc-icon"/>
+						<p class="bc-file-list__doc-name" :title="file.name">{{ file.name }}</p>
+						<span v-if="file.size != null" class="bc-file-list__doc-size">{{ formatFileSize(file.size) }}</span>
 
-				<!-- Прочие файлы -->
-				<div v-else class="bc-file-list__doc">
-					<slot name="file-item" :file="file" :id="String(id)" :remove="() => emit('remove', String(id))">
-						<div class="bc-file-list__doc-inner flex gap-12 justify-between align-center">
-							<div class="flex gap-6">
-								<document-text-icon class="bc-file-list__icon"/>
-								<div class="bc-file-list__info flex-col gap-4">
-									<p>{{ file.name }}</p>
-									<span v-if="!isSimpleFile(file)" class="font-0d75">
-										{{ formatFileSize(file.size) }}
-									</span>
-								</div>
+						<div v-if="isPending(String(id))" class="bc-file-list__spinner-wrap p-abs flex-center">
+							<span class="bc-file-list__spinner icon size-22 br-circle"/>
+						</div>
+
+						<div v-else class="bc-file-list__actions">
+							<div class="bc-file-list__action" @click.stop="openInNewTab(file)">
+								<arrow-top-right-on-square-icon/>
 							</div>
-
-							<div class="flex gap-4 align-center">
-								<arrow-top-right-on-square-icon
-									class="bc-file-list__icon c-pointer"
-									@click="openInNewTab(file)"
-								/>
-								<trash-icon
-									v-if="removable"
-									class="bc-file-list__icon bc-file-list__icon--del c-pointer"
-									@click="emit('remove', String(id))"
-								/>
+							<div v-if="removable" class="bc-file-list__action bc-file-list__action--del" @click.stop="emit('remove', String(id))">
+								<trash-icon/>
 							</div>
 						</div>
-					</slot>
-				</div>
+					</div>
 
+				</slot>
 			</li>
 		</TransitionGroup>
 
@@ -115,72 +133,175 @@
 </template>
 
 <style scoped>
-	.bc-file-list__items {
+	.bc-file-list__grid {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+		gap: 12px;
 		list-style: none;
 		padding: 0;
 		margin: 0;
 	}
 
-	.bc-file-list__preview {
+	.bc-file-list__tile {
+		min-width: 0;
+	}
+
+	.bc-file-list__card {
 		position: relative;
+		height: 148px;
+		border-radius: 14px;
+		border: 1px solid var(--gray-200, #E5E7EB);
+		background: var(--gray-50, #F9FAFB);
+		overflow: hidden;
+		transition: box-shadow .15s ease, border-color .15s ease;
 	}
 
-	.bc-file-list__actions {
-		position: absolute;
-		top: 0;
-		right: 0;
-		padding: 6px;
-	}
-
-	.bc-file-list__action {
-		width: 36px;
-		height: 36px;
-		border-radius: 50%;
-		background-color: #00000047;
-		padding: 8px;
-		color: var(--color-white);
+	.bc-file-list__card--image {
 		cursor: pointer;
 	}
+
+	.bc-file-list__card:hover {
+		border-color: var(--gray-300, #D1D5DB);
+		box-shadow: 0 6px 16px rgba(0, 0, 0, .08);
+	}
+
+	.bc-file-list__spinner-wrap {
+		inset: 0;
+		background: rgba(255, 255, 255, .6);
+	}
+
+	.bc-file-list__card--image .bc-file-list__spinner-wrap {
+		background: rgba(0, 0, 0, .35);
+	}
+
+	.bc-file-list__spinner {
+		border: 2px solid rgba(71, 105, 242, .25);
+		border-top-color: var(--color-primary, #4769F2);
+		animation: bc-file-list-spin .6s linear infinite;
+	}
+
+	.bc-file-list__card--image .bc-file-list__spinner {
+		border-color: rgba(255, 255, 255, .35);
+		border-top-color: #fff;
+	}
+
+	@keyframes bc-file-list-spin {
+		to { transform: rotate(360deg); }
+	}
+
+	.bc-file-list__card:hover .bc-file-list__actions {
+		opacity: 1;
+		pointer-events: auto;
+	}
+
+	.bc-file-list__card:hover .bc-file-list__overlay {
+		opacity: 1;
+	}
+
+	/* Картинки */
 
 	.bc-file-list__img {
-		width: 150px;
-		height: 80px;
-		border: 1px solid #D1D5DB;
-		border-radius: 12px;
-		cursor: pointer;
+		width: 100%;
+		height: 100%;
 		object-fit: cover;
+		display: block;
 	}
 
-	.bc-file-list__doc {
-		border-radius: 12px;
-		background-color: var(--gray-100);
-		padding: 12px 16px;
-		min-width: 250px;
+	.bc-file-list__overlay {
+		position: absolute;
+		inset: auto 0 0 0;
+		padding: 20px 10px 8px;
+		background: linear-gradient(to top, rgba(0, 0, 0, .65), transparent);
+		opacity: 0;
+		transition: opacity .15s ease;
+		pointer-events: none;
 	}
 
-	.bc-file-list__info {
-		font-size: 1rem;
-		max-width: 200px;
-	}
-
-	.bc-file-list__info p {
+	.bc-file-list__overlay-name {
+		margin: 0;
+		font-size: 0.75rem;
+		color: #fff;
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
 	}
 
-	.bc-file-list__info span {
-		color: var(--gray-600);
+	/* Документы */
+
+	.bc-file-list__card--doc {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 6px;
+		padding: 16px 12px;
+		text-align: center;
+		cursor: pointer;
 	}
 
-	.bc-file-list__icon {
-		width: 24px;
-		height: 24px;
-		color: var(--gray-700);
+	.bc-file-list__doc-icon {
+		width: 32px;
+		height: 32px;
+		color: var(--gray-400, #9CA3AF);
+		flex-shrink: 0;
 	}
 
-	.bc-file-list__icon--del {
-		color: var(--color-red);
+	.bc-file-list__doc-name {
+		margin: 0;
+		font-size: 0.8125rem;
+		font-weight: 500;
+		color: var(--gray-800, #1F2937);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+		word-break: break-all;
+		line-height: 1.3;
+	}
+
+	.bc-file-list__doc-size {
+		font-size: 0.75rem;
+		color: var(--gray-500, #6B7280);
+	}
+
+	/* Действия — одинаково для картинок и документов */
+
+	.bc-file-list__actions {
+		position: absolute;
+		top: 6px;
+		right: 6px;
+		display: flex;
+		gap: 4px;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .15s ease;
+	}
+
+	.bc-file-list__action {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		background: rgba(17, 24, 39, .55);
+		color: #fff;
+		cursor: pointer;
+		backdrop-filter: blur(2px);
+	}
+
+	.bc-file-list__action:hover {
+		background: rgba(17, 24, 39, .8);
+	}
+
+	.bc-file-list__action svg {
+		width: 15px;
+		height: 15px;
+	}
+
+	.bc-file-list__action--del:hover {
+		background: var(--color-red, #EF4444);
 	}
 
 	.bc-file-list__preview-full {

@@ -23,6 +23,7 @@ export function useBcFileUpload(
 	});
 
 	const errorMessage = ref<string | null>(null);
+	const isDragOver = ref(false);
 
 	const validateFile = (file: File): string | null => {
 		// Проверка формата
@@ -63,20 +64,9 @@ export function useBcFileUpload(
 		return true;
 	};
 
-	const onInputChange = (event: Event) => {
-		const target = event.target as HTMLInputElement;
-		if (!target.files) return;
-
-		const incoming = Array.from(target.files);
-		target.value = '';
-
-		console.log('[BcFileUpload] incoming:', incoming.map(f => ({ name: f.name, type: f.type, size: f.size })));
-		console.log('[BcFileUpload] accept:', props.accept);
-
-		if (!validate(incoming)) {
-			console.warn('[BcFileUpload] validation failed:', errorMessage.value);
-			return;
-		}
+	const addFiles = (incoming: File[]) => {
+		if (!incoming.length) return;
+		if (!validate(incoming)) return;
 
 		for (const file of incoming) {
 			const id = crypto.randomUUID();
@@ -85,12 +75,51 @@ export function useBcFileUpload(
 
 		emit?.('update:modelValue', { ...files.value });
 
-		console.log('[BcFileUpload] files added:', Object.keys(files.value).length);
-
 		nextTick(() => anchorRef.value?.scrollIntoView({ behavior: 'smooth' }));
 	};
 
+	const isUploadDisabled = () => !!(props.disabled || props.uploadDisabled);
+	const isFilesDisabled  = () => !!(props.disabled || props.filesDisabled);
+
+	const onInputChange = (event: Event) => {
+		const target = event.target as HTMLInputElement;
+		if (!target.files) return;
+
+		const incoming = Array.from(target.files);
+		target.value = '';
+
+		if (isUploadDisabled()) return;
+		addFiles(incoming);
+	};
+
+	const onDragEnter = (event: DragEvent) => {
+		if (isUploadDisabled()) return;
+		event.preventDefault();
+		isDragOver.value = true;
+	};
+
+	const onDragOver = (event: DragEvent) => {
+		if (isUploadDisabled()) return;
+		event.preventDefault();
+	};
+
+	const onDragLeave = (event: DragEvent) => {
+		if ((event.currentTarget as HTMLElement)?.contains(event.relatedTarget as Node)) return;
+		isDragOver.value = false;
+	};
+
+	const onDrop = (event: DragEvent) => {
+		event.preventDefault();
+		isDragOver.value = false;
+		if (isUploadDisabled()) return;
+
+		const incoming = Array.from(event.dataTransfer?.files ?? []);
+		addFiles(props.multiple ? incoming : incoming.slice(0, 1));
+	};
+
 	const removeFile = (id: string) => {
+		if (isFilesDisabled()) return;
+
 		const file = files.value[id];
 		if (!file) return;
 
@@ -112,7 +141,14 @@ export function useBcFileUpload(
 		totalSize,
 		errorMessage,
 		acceptString,
+		isDragOver,
+		isUploadDisabled,
+		isFilesDisabled,
 		onInputChange,
+		onDragEnter,
+		onDragOver,
+		onDragLeave,
+		onDrop,
 		removeFile,
 	};
 }

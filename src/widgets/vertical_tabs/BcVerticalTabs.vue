@@ -1,7 +1,8 @@
 <script lang="ts" setup>
-	import { ref, computed } from 'vue';
 	import type { VerticalTabItem } from './types';
+	import type { MemoryType } from '../../utils/tabs/common.type';
 	import BcTabsNav from './BcTabsNav.vue';
+	import { useVerticalTabs } from './useVerticalTabs';
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	const slots = defineSlots<Record<string, (props: any) => unknown>>();
@@ -10,8 +11,11 @@
 		tabs:             VerticalTabItem[];
 		modelValue?:      string;
 		defaultExpanded?: boolean;
+		memory?:          MemoryType;
+		memoryKey?:       string;
 	}>(), {
 		defaultExpanded: true,
+		memory:          undefined,
 	});
 
 	const emit = defineEmits<{
@@ -19,66 +23,19 @@
 		'change':            [key: string];
 	}>();
 
-	function firstLeaf(items: VerticalTabItem[]): string | undefined {
-		for (const item of items) {
-			if (!item.children?.length) return item.key;
-			const leaf = firstLeaf(item.children);
-			if (leaf) return leaf;
-		}
-	}
-
-	function collectGroups(items: VerticalTabItem[], acc = new Set<string>()): Set<string> {
-		for (const item of items) {
-			if (item.children?.length) {
-				acc.add(item.key);
-				collectGroups(item.children, acc);
-			}
-		}
-		return acc;
-	}
-
-	function findItem(items: VerticalTabItem[], key: string): VerticalTabItem | undefined {
-		for (const item of items) {
-			if (item.key === key) return item;
-			if (item.children) {
-				const found = findItem(item.children, key);
-				if (found) return found;
-			}
-		}
-	}
-
-	function collectLeaves(items: VerticalTabItem[], acc: VerticalTabItem[] = []): VerticalTabItem[] {
-		for (const item of items) {
-			if (!item.children?.length) acc.push(item);
-			else collectLeaves(item.children, acc);
-		}
-		return acc;
-	}
-
-	const internal  = ref(firstLeaf(props.tabs));
-	const expanded  = ref(props.defaultExpanded ? collectGroups(props.tabs) : new Set<string>());
-
-	const activeTab = computed({
-		get: () => props.modelValue ?? internal.value,
-		set: (key: string) => {
-			internal.value = key;
-			emit('update:modelValue', key);
-			emit('change', key);
-		},
-	});
-
-	const activeTabItem = computed(() => findItem(props.tabs, activeTab.value ?? ''));
-	const leaves        = computed(() => collectLeaves(props.tabs));
-
-	const toggle = (key: string) => {
-		if (expanded.value.has(key)) expanded.value.delete(key);
-		else expanded.value.add(key);
-	};
+	const { activeTab, activeTabItem, leaves, expanded, toggle, shouldMount } = useVerticalTabs(
+		() => props.tabs,
+		() => props.modelValue,
+		() => props.defaultExpanded,
+		() => props.memory,
+		() => props.memoryKey,
+		emit,
+	);
 </script>
 
 <template>
 	<div class="bc-vertical-tabs-layout flex gap-24">
-		<nav class="bc-vertical-tabs flex-col gap-12">
+		<nav class="bc-vertical-tabs flex-col gap-12"> 
 			<slot name="nav-header" />
 
 			<bc-tabs-nav
@@ -100,12 +57,10 @@
 			</template>
 
 			<template v-else>
-				<div
-					v-for="leaf in leaves"
-					:key="leaf.key"
-					v-show="activeTab === leaf.key"
-				>
-					<slot :name="leaf.key" />
+				<div v-for="leaf in leaves" :key="leaf.key">
+					<div v-if="shouldMount(leaf)" v-show="activeTab === leaf.key">
+						<slot :name="leaf.key" />
+					</div>
 				</div>
 			</template>
 		</div>

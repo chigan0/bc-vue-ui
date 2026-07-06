@@ -46,7 +46,7 @@
 
 <style scoped>
 	.bc-icon {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		gap: var(--bc-icon-gap);
 	}

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+	import { computed } from 'vue';
 	import { t } from '../../core/i18n';
 	import type { BcFileUploadProps, BcFileItem } from './types';
 	import { useBcFileUpload } from './useBcFileUpload';
@@ -9,26 +10,55 @@
 	const props = withDefaults(defineProps<BcFileUploadProps>(), {
 		multiple: false,
 		disabled: false,
+		uploadDisabled: false,
+		filesDisabled: false,
 		maxSize: 10,
 		showFileList: true,
+		existingFiles: () => ({}),
 	});
 
-	const emit = defineEmits<{ 'update:modelValue': [Record<string, BcFileItem>] }>();
+	const emit = defineEmits<{
+		'update:modelValue': [Record<string, BcFileItem>];
+		'remove-existing': [string];
+	}>();
 
 	const {
 		inputRef,
 		anchorRef,
 		inputId,
 		files,
-		filesCount,
-		hasFiles,
-		totalSize,
 		acceptString,
+		isDragOver,
+		isUploadDisabled,
+		isFilesDisabled,
 		onInputChange,
+		onDragEnter,
+		onDragOver,
+		onDragLeave,
+		onDrop,
 		removeFile,
 	} = useBcFileUpload(props, emit);
 
-	const open = () => inputRef.value?.click();
+	// Существующие (с бэка) + локально выбранные — единый список для отображения
+	const allFiles = computed(() => ({ ...props.existingFiles, ...files.value }));
+	const filesCount = computed(() => Object.keys(allFiles.value).length);
+	const hasFiles = computed(() => filesCount.value > 0);
+	const totalSize = computed(() =>
+		Object.values(allFiles.value).reduce((sum, f) => sum + (f.size ?? 0), 0)
+	);
+
+	const onRemove = (id: string) => {
+		if (id in props.existingFiles) {
+			emit('remove-existing', id);
+			return;
+		}
+		removeFile(id);
+	};
+
+	const open = () => {
+		if (isUploadDisabled()) return;
+		inputRef.value?.click();
+	};
 
 	const reset = () => {
 		Object.values(files.value).forEach(f => {
@@ -43,21 +73,31 @@
 <template>
 	<div class="bc-file-upload" :class="{ 'bc-file-upload--disabled': props.disabled }">
 		<input
+			v-if="!props.hideDropzone"
 			ref="inputRef"
 			type="file"
 			:id="inputId"
 			:accept="acceptString"
 			:multiple="props.multiple"
-			:disabled="props.disabled"
+			:disabled="isUploadDisabled()"
 			class="bc-file-upload__input"
 			@change="onInputChange"
 		/>
 		<div class="flex-col gap-24">
 			<!-- Custom trigger slot -->
-			<slot v-if="$slots.trigger" name="trigger" :open="open" :files="files" :has-files="hasFiles"></slot>
+			<slot v-if="!props.hideDropzone && $slots.trigger" name="trigger" :open="open" :files="allFiles" :has-files="hasFiles"></slot>
 
 			<!-- Default drag-area -->
-			<label v-else :for="inputId" class="bc-file-upload__label">
+			<label
+				v-else-if="!props.hideDropzone"
+				:for="inputId"
+				class="bc-file-upload__label"
+				:class="{ 'is-dragover': isDragOver, 'is-disabled': isUploadDisabled() }"
+				@dragenter="onDragEnter"
+				@dragover="onDragOver"
+				@dragleave="onDragLeave"
+				@drop="onDrop"
+			>
 				<svg class="bc-file-upload__border" preserveAspectRatio="none">
 					<rect
 						x="1" y="1"
@@ -102,10 +142,12 @@
 
 			<bc-file-list
 				v-if="hasFiles && props.showFileList"
-				:files="files"
-				:removable="true"
+				:files="allFiles"
+				:removable="!isFilesDisabled()"
 				:previewable="true"
-				@remove="removeFile"
+				:pending-ids="props.pendingIds"
+				class="bc-file-upload__list"
+				@remove="onRemove"
 			>
 				<template #file-item="scope">
 					<slot name="file-item" v-bind="scope"></slot>
@@ -129,6 +171,21 @@
 		padding: 16px;
 		cursor: pointer;
 		min-height: var(--bc-file-upload-min-height, 250px);
+		transition: background-color .15s ease;
+	}
+
+	.bc-file-upload__label.is-dragover {
+		background-color: var(--bc-file-upload-dragover-bg, rgba(71, 105, 242, .06));
+	}
+
+	.bc-file-upload__label.is-disabled {
+		opacity: .5;
+		cursor: not-allowed;
+		pointer-events: none;
+	}
+
+	.bc-file-upload__label.is-dragover .bc-file-upload__border rect {
+		stroke: var(--color-primary, #4769F2);
 	}
 
 	.bc-file-upload__border {
@@ -184,9 +241,6 @@
 		opacity: 0.5;
 		cursor: not-allowed;
 		user-select: none;
-	}
-
-	.bc-file-upload--disabled .bc-file-upload__label {
 		pointer-events: none;
 	}
 </style>
