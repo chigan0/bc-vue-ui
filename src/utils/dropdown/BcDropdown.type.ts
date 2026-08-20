@@ -1,8 +1,8 @@
-export type OptionKey = string | number | boolean 
+export type OptionKey = string | number | boolean
 export type Option = Record<string, any>;
 
-export interface PropsInterface {
-	options: Option[]
+export interface PropsInterface<T = Option> {
+	options: T[]
 	defaultState?: boolean;
 	placeholder?: string;
 	modelValue: OptionKey | null;
@@ -23,9 +23,13 @@ export interface PropsInterface {
 	externalErrorMessage?: string | null;
 }
 
-export interface Emits{
+export interface Emits<T = Option>{
 	( e: "update:modelValue", value: OptionKey | null ): void;
 	( e: "search", query: string ): void;
+	( e: "open" ): void;
+	/** Полный выбранный option (не только его ключ) — чтобы не искать его вручную по modelValue.
+	 *  null — когда выбор сбросили (клик на "Не выбрано" / reset()). */
+	( e: "change", option: T | null ): void;
 }
 
 export interface BcDropdownExpose {
@@ -35,4 +39,6 @@ export interface BcDropdownExpose {
 	setIsOpenState: (state?: boolean | null) => void;
 	isValid: () => boolean;
 	validate: (force?: boolean) => boolean;
+	/** Полный выбранный option — сохраняется в момент выбора, без поиска по modelValue. */
+	selectedOption: Option | null;
 }

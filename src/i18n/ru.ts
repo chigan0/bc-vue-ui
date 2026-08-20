@@ -8,6 +8,8 @@ export default {
 		requiredSelect: 'Поле обязательно для выбора.',
 		unsupportedFormat: 'Формат "{name}" не поддерживается',
 		fileTooLarge: 'Файл "{name}" превышает {maxSize} MB',
+		duplicateFile: 'Файл "{name}" уже добавлен',
+		tooManyFiles: 'Можно приложить не более {maxFiles} файлов',
 	},
 	dropdown: {
 		placeholder: 'Выберите значение',
@@ -59,5 +61,10 @@ export default {
 		records: 'записей',
 		emptyTitle: 'Таблица пуста',
 		emptySubtitle: 'Здесь появятся данные после их добавления',
+	},
+	stepperModal: {
+		back: 'Назад',
+		next: 'Далее',
+		submit: 'Отправить',
 	},
 }

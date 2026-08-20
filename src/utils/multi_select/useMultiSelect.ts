@@ -125,7 +125,13 @@ export function useMultiSelect<T>(
 			selected.value = selected.value.filter(k => k !== key);
 		} else {
 			if (isLimitReached.value) return;
-			selected.value = [...selected.value, key];
+
+			// Считаем лимит по только что собранному массиву, а не через selected.value —
+			// тот читает props.modelValue, который обновится только после того, как emit
+			// дойдёт до родителя и Vue перерендерит цепочку компонентов (не синхронно).
+			const next = [...selected.value, key];
+			selected.value = next;
+			if (props.max != null && next.length >= props.max) close();
 		}
 	};
 
@@ -192,6 +198,7 @@ export function useMultiSelect<T>(
 	// ==============================
 
 	const handleClickOutside = (event: MouseEvent) => {
+		if (!isOpen.value) return;
 		if (containerRef.value && !containerRef.value.contains(event.target as Node)) {
 			close();
 		}

@@ -227,7 +227,7 @@
 
 	.bc-confirm-subtitle {
 		margin: 0;
-		color: #6b7280;
+		color: var(--gray-500-1);
 		font-size: 14px;
 		line-height: 1.5;
 		font-weight: 600;
@@ -253,7 +253,7 @@
 	.bc-confirm-btn:hover { opacity: 0.85; }
 
 	.bc-confirm-btn--close {
-		background: #ef4444;
+		background: var(--color-danger);;
 		color: #fff;
 	}
 

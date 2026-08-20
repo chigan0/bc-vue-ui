@@ -1,4 +1,4 @@
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue';
 import { EModalVariant } from './Modal.type';
 import type { ModalProps, ModalEmit } from './Modal.type';
 import { useFocusStack } from '../../composables/useFocusStack';
@@ -116,6 +116,13 @@ export function useModal(props: ModalProps, emit: ModalEmit) {
 			// requestAnimationFrame(bottomAutoPadding);
 		}
 		emit('update:modelValue', modalState.value);
+	});
+
+	// Разрешаем управлять открытием/закрытием снаружи через v-model,
+	// а не только через switchModal() по ref (нужно для кастомных модалок-обёрток).
+	watch(() => props.modelValue, (val) => {
+		if (val == null || val === modalState.value) return;
+		switchModal(val);
 	});
 
 	onBeforeUnmount(() => {

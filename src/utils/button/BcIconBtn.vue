@@ -18,6 +18,8 @@
 		"--icon-size": typeof props.iconSize === "number" ? `${props.iconSize}px` : props.iconSize,
 		"--icon-gap": typeof props.gap === "number" ? `${props.gap}px` : props.gap,
 	}));
+
+	const slots = defineSlots<{ icon?: () => unknown; default?: () => unknown }>();
 </script>
 
 <template>
@@ -27,7 +29,9 @@
 				<slot name="icon"></slot>
 			</span>
 
-			<span class="content">
+			<!-- Только если реально есть текст — иначе пустой span всё равно съедает gap
+			     внутри flex-обёртки и сдвигает иконку от центра (icon-only кнопки). -->
+			<span v-if="slots.default" class="content">
 				<slot></slot>
 			</span>
 		</div>
@@ -37,6 +41,8 @@
 <style scoped>
 	.bc-icon-btn {
 		display: inline-flex;
+		align-items: center;
+		justify-content: center;
 	}
 
 	/* Основная обёртка — управляет позицией иконки */

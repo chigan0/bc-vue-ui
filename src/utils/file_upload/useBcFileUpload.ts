@@ -2,11 +2,14 @@ import { ref, computed, useId, nextTick } from 'vue';
 import type { BcFileUploadProps, BcFileItem } from './types';
 import { toFileItem } from './utils';
 import { t } from '../../core/i18n';
+import { useBcAlert } from '../alert';
 
 export function useBcFileUpload(
 	props: Readonly<BcFileUploadProps>,
 	emit?: (e: 'update:modelValue', files: Record<string, BcFileItem>) => void,
 ) {
+	const bcAlert = useBcAlert();
+
 	const inputRef = ref<HTMLInputElement | null>(null);
 	const anchorRef = ref<HTMLElement | null>(null);
 	const inputId = `bc-file-upload-${useId()}`;
@@ -22,7 +25,6 @@ export function useBcFileUpload(
 		return props.accept?.join(',') ?? '';
 	});
 
-	const errorMessage = ref<string | null>(null);
 	const isDragOver = ref(false);
 
 	const validateFile = (file: File): string | null => {
@@ -55,20 +57,61 @@ export function useBcFileUpload(
 		for (const file of incoming) {
 			const error = validateFile(file);
 			if (error) {
-				errorMessage.value = error;
+				bcAlert.error(error);
 				return false;
 			}
 		}
 
-		errorMessage.value = null;
 		return true;
+	};
+
+	const isSameFile = (a: File, b: File) => a.name === b.name && a.size === b.size;
+
+	const dedupe = (incoming: File[]): File[] => {
+		// files.value — только локально выбранные, ещё не сброшенные через reset(). Уже
+		// перенесённые к родителю файлы (после reset()) видны только через existingFiles,
+		// поэтому проверять дубликаты нужно по обоим источникам.
+		const existing = [...Object.values(files.value), ...Object.values(props.existingFiles ?? {})];
+		const result: File[] = [];
+
+		for (const file of incoming) {
+			const isDuplicate = existing.some(f => f.name === file.name && f.size === file.size)
+				|| result.some(f => isSameFile(f, file));
+
+			if (isDuplicate) {
+				bcAlert.error(t('bc.validation.duplicateFile', { name: file.name }));
+				continue;
+			}
+
+			result.push(file);
+		}
+
+		return result;
 	};
 
 	const addFiles = (incoming: File[]) => {
 		if (!incoming.length) return;
 		if (!validate(incoming)) return;
 
-		for (const file of incoming) {
+		const unique = props.allowDuplicates ? incoming : dedupe(incoming);
+		if (!unique.length) return;
+
+		if (props.maxFiles != null) {
+			const currentCount = Object.keys(files.value).length + Object.keys(props.existingFiles ?? {}).length;
+			const available = props.maxFiles - currentCount;
+
+			if (available <= 0) {
+				bcAlert.error(t('bc.validation.tooManyFiles', { maxFiles: props.maxFiles }));
+				return;
+			}
+
+			if (unique.length > available) {
+				bcAlert.error(t('bc.validation.tooManyFiles', { maxFiles: props.maxFiles }));
+				unique.splice(available);
+			}
+		}
+
+		for (const file of unique) {
 			const id = crypto.randomUUID();
 			files.value[id] = toFileItem(file);
 		}
@@ -139,7 +182,6 @@ export function useBcFileUpload(
 		filesCount,
 		hasFiles,
 		totalSize,
-		errorMessage,
 		acceptString,
 		isDragOver,
 		isUploadDisabled,

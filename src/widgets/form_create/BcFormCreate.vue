@@ -233,7 +233,7 @@
 
 	.bc-form-create__description {
 		font-size: 0.8125rem;
-		color: var(--gray-500, #6b7280);
+		color: var(--gray-500-1);
 		margin: 0;
 	}
 

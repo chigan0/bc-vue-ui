@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T">
 	import { t } from '../../core/i18n';
-	import { BcCheckbox } from "..";
+	import BcCheckbox from "../common/BcCheckbox.vue";
 	import { useMultiSelect } from "./useMultiSelect";
-	import type { OptionKey, BcMultiSelectProps, BcMultiSelectExpose } from "./types";
+	import type { OptionKey, BcMultiSelectProps } from "./types";
 
 	const props = withDefaults(defineProps<BcMultiSelectProps<T>>(), {
 		placeholder:          undefined,
@@ -47,7 +47,7 @@
 		toggleOpen,
 	} = useMultiSelect<T>(props, emit);
 
-	defineExpose<BcMultiSelectExpose>({ isValid, validate, reset });
+	defineExpose({ isValid, validate, reset, selectedOptions });
 </script>
 
 <template>
@@ -273,7 +273,7 @@
 	}
 
 	.bc-ms__chip-remove:hover {
-		color: #ef4444;
+		color: #B91C1C;
 	}
 
 	.bc-ms__clear {
@@ -291,7 +291,7 @@
 	}
 
 	.bc-ms__clear:hover {
-		color: #ef4444;
+		color: #B91C1C;
 	}
 
 	/* Arrow */
@@ -373,7 +373,7 @@
 		padding: 8px 14px;
 		border-bottom: 1px solid #f1f5f9;
 		font-size: 0.8125rem;
-		color: #6b7280;
+		color: var(--gray-500-1);
 	}
 
 	.bc-ms__toggle-all:hover {
@@ -389,7 +389,7 @@
 	.bc-ms__hint {
 		padding: 6px 14px;
 		font-size: 0.75rem;
-		color: #ef4444;
+		color: #B91C1C;
 		border-top: 1px solid #f1f5f9;
 	}
 

@@ -3,7 +3,7 @@ import type { PropsInterface, OptionKey, Emits, Option } from "./BcDropdown.type
 import { t } from '../../core/i18n';
 import { useFieldError } from '../composables/useFieldError';
 
-export function useDropdown(props: PropsInterface, emit: Emits) {
+export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>) {
 	// ==============================================================
 	// 					Refs & Reactive State
 	// ==============================================================
@@ -44,10 +44,10 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	// ==============================================================
 	// 					Resolvers
 	// ==============================================================
-	const getOptionKey = (option: Option): OptionKey => option[props.keyAttr ?? "key"];
+	const getOptionKey = (option: T): OptionKey => (option as Option)[props.keyAttr ?? "key"];
 
-	const getOptionPlaceholder = (option: Option): string => {
-		const raw = option[props.placeholderAttr ?? "placeholder"];
+	const getOptionPlaceholder = (option: T): string => {
+		const raw = (option as Option)[props.placeholderAttr ?? "placeholder"];
 		return raw != null ? String(raw) : "";
 	};
 
@@ -74,6 +74,7 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		const next = state === null ? !isOpen.value : state;
 		const wasOpen = isOpen.value;
 		isOpen.value = next;
+		if (next && !wasOpen) emit('open');
 		if (!next) {
 			searchQuery.value = '';
 			if (wasOpen) validate(true); // validate on "blur" (close), force=true since "opened" = touched
@@ -85,14 +86,22 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 	const open     = () => setIsOpenState(true);
 	const close    = () => setIsOpenState(false);
 
+	// Полный выбранный option — сохраняем сразу в момент выбора (choice уже держит
+	// объект в руках), без повторного поиска по options через selectedKey.
+	const selectedOption = ref<T | null>(null);
+
 	const reset = () => {
 		selectedKey.value = null;
+		selectedOption.value = null;
+		emit('change', null);
 		resetError();
 		close();
 	};
 
-	const choice = (option: Option) => {
+	const choice = (option: T) => {
 		selectedKey.value = getOptionKey(option);
+		selectedOption.value = option;
+		emit('change', option);
 		close();
 	};
 
@@ -185,6 +194,7 @@ export function useDropdown(props: PropsInterface, emit: Emits) {
 		dropDownPanelRef,
 		isOpen,
 		selectedKey,
+		selectedOption,
 		currentPlaceholder,
 		searchQuery,
 		filteredOptions,

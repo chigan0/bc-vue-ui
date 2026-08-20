@@ -272,8 +272,9 @@
 
 	.bc-data-table{
 		overflow-x: auto;
-		border: 1px solid #E5E7EB;
+		border: var(--bc-data-table-border, 1px solid #E5E7EB);
 		border-top: 0;
+		border-bottom: unset;
 	}
 
 	.bc-data-table__container {
@@ -388,7 +389,7 @@
 	}
 
 	.bc-data-table__cell{
-		padding: 22px 12px;
+		padding: var(--bc-cell-padding, 22px 24px);
 		font-size: .875rem;
 		transition: all 0.3s;
 	}

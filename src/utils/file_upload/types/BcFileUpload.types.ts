@@ -19,6 +19,12 @@ export interface BcFileUploadProps {
 	pendingIds?: Set<string> | string[];
 	/** Скрыть зону добавления файлов целиком — только список (для режима просмотра) */
 	hideDropzone?: boolean;
+	/** Текст перед подчёркнутым "Прикрепите" (по умолчанию — из i18n bc.fileUpload.dragText) */
+	dragText?: string;
+	/** Подчёркнутое слово-ссылка (по умолчанию — из i18n bc.fileUpload.attach) */
+	attachText?: string;
+	/** Разрешить добавлять файлы с совпадающими именем и размером (по умолчанию такие файлы отсекаются) */
+	allowDuplicates?: boolean;
 }
 
 export interface BcFileUploadEmits {

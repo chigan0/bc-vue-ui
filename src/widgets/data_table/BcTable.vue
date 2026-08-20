@@ -1,4 +1,4 @@
-<script setup lang="ts" generic="T extends TableRow">
+d<script setup lang="ts" generic="T extends TableRow">
 	import { ref, onMounted, onBeforeUnmount, watch, type Ref } from "vue";
 	import { useTable, useTablePipeline } from "./hooks";
 	import BcDataTable from "./components/BcDataTable.vue";
@@ -163,8 +163,8 @@
 		--bc-cell-underline-offset:      3px;
 		--bc-cell-underline-color:       currentColor;
 
-		--bc-row-hover-bg:         #F9FAFB;
-		--bc-row-hover-transition: .25s;
+		--bc-row-hover-bg:         	   #F9FAFB;
+		--bc-row-hover-transition: 		 .25s;
 	}
 
 	.bc-table__data{

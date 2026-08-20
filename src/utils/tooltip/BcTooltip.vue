@@ -137,6 +137,7 @@
 <style scoped>
 	.bc-tooltip-wrap {
 		display: inline-flex;
+		cursor: help;
 	}
 
 	.bc-tooltip {

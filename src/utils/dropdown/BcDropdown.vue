@@ -1,11 +1,11 @@
-<script setup lang="ts">
+<script setup lang="ts" generic="T">
 	import { ref, watch, nextTick } from 'vue';
 	import { t } from '../../core/i18n';
 	import { useDropdown } from "./useDropdown";
-	import type { PropsInterface, BcDropdownExpose, Emits } from "./BcDropdown.type";
+	import type { PropsInterface, Emits } from "./BcDropdown.type";
 
-	const emit = defineEmits<Emits>();
-	const props = withDefaults(defineProps<PropsInterface>(), {
+	const emit = defineEmits<Emits<T>>();
+	const props = withDefaults(defineProps<PropsInterface<T>>(), {
 		defaultState:         false,
 		placeholder:          undefined,
 		unsetInputStyle:      false,
@@ -29,6 +29,7 @@
 		dropDownPanelRef,
 		isOpen,
 		selectedKey,
+		selectedOption,
 		currentPlaceholder,
 		searchQuery,
 		filteredOptions,
@@ -51,7 +52,15 @@
 		if (val && props.searchable) nextTick(() => searchInputRef.value?.focus());
 	});
 
-	defineExpose<BcDropdownExpose>({ reset, open, close, setIsOpenState, isValid, validate });
+	defineExpose({
+		reset,
+		open,
+		close,
+		setIsOpenState,
+		isValid,
+		validate,
+		selectedOption,
+	});
 </script>
 
 <template>
@@ -295,18 +304,18 @@
 	}
 
 	.bc-dropdown--error {
-		border-color: var(--color-error, #ef4444);
+		border-color: var(--color-error, #B91C1C);
 	}
 
 	.bc-dropdown__required {
-		color: var(--color-error, #ef4444);
+		color: var(--color-error, #B91C1C);
 		margin-left: 2px;
 	}
 
 	.bc-dropdown__error p {
 		margin-left: 5px;
 		margin-top: 5px;
-		color: var(--color-error, #ef4444);
+		color: var(--color-error, #B91C1C);
 		font-size: 0.875rem;
 	}
 

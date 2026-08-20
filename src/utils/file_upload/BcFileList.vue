@@ -64,15 +64,21 @@
 						:class="{ 'is-pending': isPending(String(id)) }"
 						@click="previewable && !isPending(String(id)) && openPreview(file)"
 					>
-					<!-- 						<img :src="getFileUrl(file) ?? undefined" :alt="file.name" class="bc-file-list__img">
- -->
-						<bc-img :src="getFileUrl(file) ?? ''" :alt="file.name" class="bc-file-list__img"/>
+
+						<bc-img 
+							:src="getFileUrl(file) ?? ''" 
+							:alt="file.name" 
+							class="bc-file-list__img"
+						/>
 
 						<div class="bc-file-list__overlay">
 							<p class="bc-file-list__overlay-name" :title="file.name">{{ file.name }}</p>
 						</div>
 
-						<div v-if="isPending(String(id))" class="bc-file-list__spinner-wrap p-abs flex-center">
+						<div 
+							v-if="isPending(String(id))" 
+							class="bc-file-list__spinner-wrap p-abs flex-center"
+						>
 							<span class="bc-file-list__spinner icon size-22 br-circle"/>
 						</div>
 
@@ -135,7 +141,7 @@
 <style scoped>
 	.bc-file-list__grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(var(--bc-file-list-tile-size, 148px), 1fr));
 		gap: 12px;
 		list-style: none;
 		padding: 0;
@@ -148,7 +154,7 @@
 
 	.bc-file-list__card {
 		position: relative;
-		height: 148px;
+		height: var(--bc-file-list-tile-size, 148px);
 		border-radius: 14px;
 		border: 1px solid var(--gray-200, #E5E7EB);
 		background: var(--gray-50, #F9FAFB);
@@ -234,21 +240,21 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-		padding: 16px 12px;
+		padding: var(--bc-file-list-doc-padding, 16px 12px);
 		text-align: center;
 		cursor: pointer;
 	}
 
 	.bc-file-list__doc-icon {
-		width: 32px;
-		height: 32px;
+		width: var(--bc-file-list-doc-icon-size, 32px);
+		height: var(--bc-file-list-doc-icon-size, 32px);
 		color: var(--gray-400, #9CA3AF);
 		flex-shrink: 0;
 	}
 
 	.bc-file-list__doc-name {
 		margin: 0;
-		font-size: 0.8125rem;
+		font-size: var(--bc-file-list-doc-name-size, 0.8125rem);
 		font-weight: 500;
 		color: var(--gray-800, #1F2937);
 		display: -webkit-box;
@@ -261,7 +267,7 @@
 	}
 
 	.bc-file-list__doc-size {
-		font-size: 0.75rem;
+		font-size: var(--bc-file-list-doc-size-size, 0.75rem);
 		color: var(--gray-500, #6B7280);
 	}
 

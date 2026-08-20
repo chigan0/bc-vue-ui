@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { BcBtn } from '.';
+	import BcBtn from './Btn.vue';
 	import type { BaseButtonProps } from './common.type';
 
 	// type BcBtnProps = BaseButtonProps & {
@@ -24,9 +24,14 @@
 		height: var(--h, 35px);
 		border-radius: var(--brd-radius, 8px);
 		cursor: pointer;
-		transition: background-color .1875s;
+		transition: background-color .1875s, opacity .3s;
 		background-color: var(--bg-cl, #fff);
 		border-color: var(--brd-cl, #fff);
+		
+	}
+
+	.bc-dots-btn:hover{
+		opacity: .7;
 	}
 
 	.bc-dots-btn::before,

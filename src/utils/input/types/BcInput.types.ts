@@ -17,6 +17,12 @@ export interface BcInputMask {
 	parse?: (raw: string) => string;      // raw → modelValue (редкий кейс)
 	prefix?: string;                      // фиксированный префикс (не вводится юзером)
 	inputProps?: Partial<BcInputRules>;   // дефолты для инпута от маски
+	/** true — в modelValue уходит то же самое, что показано в поле (format(raw)), а не raw/parse(raw).
+	 *  Удобно когда prefix должен быть частью хранимого значения (напр. "KZ" в IBAN). */
+	emitFormatted?: boolean;
+	/** true — ввод приводится к верхнему регистру до любой другой обработки (в т.ч. до
+	 *  сравнения с prefix — иначе "kz..." не распознаётся как уже введённый "KZ" и задваивается). */
+	uppercase?: boolean;
 }
 
 
@@ -28,9 +34,13 @@ export interface BcInputProps extends BcInputRules {
 	floatingLabel?: boolean;
 	debounce?: number;
 
-	externalErrorMessage?: string | null;
+	externalErrorMessage?: string | null; 
 
 	iconPosition?: 'left' | 'right';
+	/** Показывать кнопку-крестик справа, когда в поле есть значение — по клику очищает его. */
+	clearable?: boolean;
+	/** Первая буква — заглавная, пробелы по краям обрезаются. Работает независимо от mask. */
+	capitalize?: boolean;
 
 	// --- Стилизация ---
 	inputErrorClass?: string;
@@ -41,6 +51,8 @@ export interface BcInputProps extends BcInputRules {
 export interface BcInputEmits {
 	(e: 'update:modelValue', value: ModelValue): void;
 	(e: 'blur', event: FocusEvent): void;
+	/** Стреляет только на смене валидности (false→true / true→false), не на каждый ввод. Не dirty-gated. */
+	(e: 'valid-change', valid: boolean): void;
 }
 
 

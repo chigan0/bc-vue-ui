@@ -140,6 +140,7 @@
 	.bc-checkbox__label {
 		font-size: var(--bc-checkbox-label-size, 0.875rem);
 		color: var(--bc-checkbox-label-color, inherit);
+		line-height: 130%;
 	}
 
 	/* Hide native input */

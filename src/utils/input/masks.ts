@@ -9,10 +9,15 @@ import type { BcInputMask } from './types';
  *   → prefix: "+7 ", юзер вводит 10 цифр
  *   → display: "+7 (705)-284-20-40"
  *   → raw: "7052842040"
+ *
+ * @param emitFormatted true — в modelValue уходит значение вместе с prefix (напр. "KZ" в IBAN),
+ *   а не только введённые юзером цифры. По умолчанию false — старое поведение, ничего не меняет
+ *   для существующих вызовов без третьего аргумента.
  */
 export function createMask(
 	template: string,
-	inputProps?: BcInputMask['inputProps']
+	inputProps?: BcInputMask['inputProps'],
+	emitFormatted?: boolean,
 ): BcInputMask {
 	// Считаем сколько # в шаблоне — это и есть кол-во цифр
 	const slotCount = (template.match(/#/g) || []).length;
@@ -43,7 +48,8 @@ export function createMask(
 			type: 'number',
 			equalLength: slotCount,
 			...inputProps,
-		}
+		},
+		...(emitFormatted ? { emitFormatted: true } : {}),
 	};
 }
 

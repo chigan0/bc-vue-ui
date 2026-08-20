@@ -86,8 +86,17 @@
 
 						<p v-else-if="isEmpty(field.value)" class="bc-ll__empty">Не указано</p>
 
-						<bc-copy-wrapper v-else-if="field.copy" :always-visible="true">
-							{{ field.value }}
+						<a
+							v-else-if="field.link"
+							:href="field.link"
+							:target="field.blank ? '_blank' : undefined"
+							:rel="field.blank ? 'noopener noreferrer' : undefined"
+							class="bc-ll__link"
+						>{{ field.value }}</a>
+
+						<bc-copy-wrapper v-else-if="field.copy" :content="String(field.value)" :always-visible="true">
+							<span v-if="field.hideValue" class="bc-ll__masked">Скопировать</span>
+							<template v-else>{{ field.value }}</template>
 						</bc-copy-wrapper>
 
 						<p v-else style="line-height: 130%;">{{ field.value }}</p>
@@ -164,6 +173,7 @@
 		width: var(--bc-ll-label-width, 30%);
 		flex-shrink: 0;
 		color: var(--bc-ll-label-color, #4B5563);
+		line-height: 125%;
 		font-weight: 500;
 	}
 
@@ -232,5 +242,30 @@
 	.bc-ll__empty {
 		color: var(--bc-ll-empty-color, #9CA3AF);
 		font-style: italic;
+	}
+
+	.bc-ll__masked {
+		color: #9CA3AF;
+		font-style: italic;
+	}
+
+	.bc-ll__link {
+		color: #2563EB;
+		font-weight: 700;
+		text-decoration: none;
+		border-bottom: 1px dashed #2563EB;
+		line-height: 130%;
+	}
+
+	.bc-ll__link::before {
+		content: '«';
+	}
+
+	.bc-ll__link::after {
+		content: '»';
+	}
+
+	.bc-ll__link:hover {
+		border-bottom-style: solid;
 	}
 </style>

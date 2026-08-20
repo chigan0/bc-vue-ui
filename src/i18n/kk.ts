@@ -8,6 +8,8 @@ export default {
     requiredSelect: 'Таңдау міндетті.',
     unsupportedFormat: '"{name}" пішімі қолдау көрсетілмейді',
     fileTooLarge: '"{name}" файлы {maxSize} MB-тан асады',
+    duplicateFile: '"{name}" файлы қосылып қойылған',
+    tooManyFiles: 'Ең көбі {maxFiles} файл тіркеуге болады',
   },
   dropdown: {
     placeholder: 'Мәнді таңдаңыз',
@@ -57,5 +59,10 @@ export default {
     rangeOf: '{start}-{end} / {total} жазба',
     show: 'Көрсету',
     records: 'жазба',
+  },
+  stepperModal: {
+    back: 'Артқа',
+    next: 'Келесі',
+    submit: 'Жіберу',
   },
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts" generic="T extends Record<string, any>">
 	import { ref } from 'vue';
+	import { PlusIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline';
 	import { Modal, EModalVariant } from '../../../utils/modal';
 	import { BcBtn } from '../../../utils/button';
-	import { PlusIcon, PencilSquareIcon, TrashIcon } from '@heroicons/vue/24/outline';
 	import { useRecordList } from '../model/useRecordList';
 	import type { ColumnDef } from '../model/types';
 
@@ -15,6 +15,12 @@
 		editTitle?:  string;
 		disabled?:   boolean;
 		beforeSave?: (data: T, isEdit: boolean) => boolean | Promise<boolean>;
+		/** Подменяет поведение дефолтной кнопки "Добавить" (напр. открыть свой виджет вместо
+		 *  встроенной модалки) — вёрстка кнопки при этом не меняется. */
+		onAdd?: () => void;
+		/** false — кнопка "Редактировать" на карточке не рендерится вообще (только удаление,
+		 *  добавить заново). Нужно когда добавление идёт через свой виджет без формы правки. */
+		editable?: boolean;
 	}>(), {
 		title:      undefined,
 		addLabel:   'Добавить',
@@ -22,6 +28,8 @@
 		editTitle:  'Редактировать запись',
 		disabled:   false,
 		beforeSave: undefined,
+		onAdd:      undefined,
+		editable:   true,
 	});
 
 	const emit = defineEmits<{
@@ -32,10 +40,17 @@
 
 	const modalRef = ref<InstanceType<typeof Modal>>();
 
+	// Отдельно от modalRef — нужен как реактивное состояние для кастомной модалки
+	// (слот #modal), которая не обязана быть тем же <Modal>, что рендерится по умолчанию.
+	const isOpen = ref(false);
+
 	const { draft, editIndex, saving, openAdd, openEdit, cancel, save, remove } = useRecordList(
 		props,
 		emit,
-		(state) => modalRef.value?.switchModal(state),
+		(state) => {
+			isOpen.value = state;
+			modalRef.value?.switchModal(state);
+		},
 	);
 
 	defineExpose({ openAdd, openEdit });
@@ -48,11 +63,11 @@
 		<div class="rlw__head flex-between-y-center">
 			<span v-if="title" class="font-0d875 font-600 text-dark">{{ title }}</span>
 
-			<slot name="trigger" :open="openAdd" :disabled="disabled">
+			<slot name="trigger" :open="onAdd ?? openAdd" :disabled="disabled">
 				<bc-btn
 					class="btn btn-primary btn-sm flex gap-6 align-center font-0d875"
 					:is-not-allowed="disabled"
-					@click="openAdd"
+					@click="onAdd ? onAdd() : openAdd()"
 				>
 					<plus-icon style="width: 16px; height: 16px; display: block;" />
 					{{ addLabel }}
@@ -70,7 +85,7 @@
 			<div
 				v-for="(item, i) in modelValue"
 				:key="i"
-				class="rlw__card flex-col gap-8"
+				class="rlw__card flex-col gap-12"
 			>
 				<!-- Шапка карточки: заголовок + кнопки -->
 				<div class="rlw__card-head">
@@ -78,7 +93,7 @@
 						{{ item[columns[0].key] ?? '—' }}
 					</span>
 					<div class="rlw__actions flex gap-4">
-						<button class="rlw__action-btn" title="Редактировать" @click="openEdit(i)">
+						<button v-if="editable" class="rlw__action-btn" title="Редактировать" @click="openEdit(i)">
 							<pencil-square-icon class="icon size-16" />
 						</button>
 						<button class="rlw__action-btn rlw__action-btn--danger" title="Удалить" @click="remove(i)">
@@ -92,17 +107,30 @@
 					<span
 						v-for="col in columns.slice(1)"
 						:key="String(col.key)"
-						class="rlw__chip font-0d75"
+						class="rlw__chip gap-6"
 					>
-						<span class="rlw__chip-label">{{ col.label }}</span>
-						{{ item[col.key] ?? '—' }}
+						<b class="rlw__chip-label font-0d875">{{ col.label }}</b>
+						<span class="font-0d875">{{ item[col.key] ?? '—' }}</span>
 					</span>
-				</div>
+				</div> 
 			</div>
 		</div>
 
-		<!-- Модалка -->
-		<modal ref="modalRef" :variant="EModalVariant.RIGHT_SLIDE">
+		<!-- Модалка: свой #modal слот полностью подменяет дефолтную (шапка/тело/футер) —
+		     нужно когда потребителю нужна своя форма с пер-полевой валидацией вместо
+		     дефолтного bcAlert-на-сейве. -->
+		<slot
+			v-if="$slots.modal"
+			name="modal"
+			:model="draft"
+			:is-edit="editIndex !== null"
+			:is-open="isOpen"
+			:saving="saving"
+			:save="save"
+			:cancel="cancel"
+		/>
+
+		<modal v-else ref="modalRef" :variant="EModalVariant.RIGHT_SLIDE">
 			<template #head>
 				<h3 class="font-1d125 font-600">
 					{{ editIndex !== null ? editTitle : addTitle }}
@@ -152,7 +180,6 @@
 	.rlw__card-head {
 		display: flex;
 		align-items: center;
-		padding-right: 64px;
 	}
 
 	.rlw__card-title {
@@ -175,16 +202,16 @@
 		background: #F3F4F6;
 		border-left: 2px solid #E0E0FF;
 		border-radius: 6px;
-		padding: 3px 10px 3px 8px;
+		/* padding: 3px 10px 3px 8px; */
 		color: #374151;
 		white-space: nowrap;
 		font-size: .75rem;
+		padding: 6px 8px;
+		border-radius: 8px;
 	}
 
 	.rlw__chip-label {
 		color: #9CA3AF;
-		font-size: .6875rem;
-		margin-right: 4px;
 	}
 
 	.rlw__chip-label::after {
@@ -192,9 +219,7 @@
 	}
 
 	.rlw__actions {
-		position: absolute;
-		top: 8px;
-		right: 10px;
+		width: max-content;
 	}
 
 	.rlw__action-btn {

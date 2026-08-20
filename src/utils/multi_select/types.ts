@@ -18,8 +18,10 @@ export interface BcMultiSelectProps<T = Record<string, unknown>> {
 	externalErrorMessage?: string | null;
 }
 
-export interface BcMultiSelectExpose {
-	isValid:  () => boolean;
-	validate: (force?: boolean) => boolean;
-	reset:    () => void;
+export interface BcMultiSelectExpose<T = Record<string, unknown>> {
+	isValid:        () => boolean;
+	validate:       (force?: boolean) => boolean;
+	reset:          () => void;
+	/** Полные выбранные options (не только их ключи из modelValue). */
+	selectedOptions: T[];
 }

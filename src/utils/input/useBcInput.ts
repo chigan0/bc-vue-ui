@@ -10,8 +10,15 @@ export function useBcInput(
 	rules:      ComputedRef<BcInputRules>,
 ) {
 	const getError = (): string | null => {
-		const val = String(modelValue.value ?? '');
+		const raw = String(modelValue.value ?? '');
 		const r   = rules.value;
+
+		// emitFormatted — modelValue уже включает mask.prefix (напр. "KZ" в IBAN), а
+		// minLen/maxLen/equalLength в rules по умолчанию посчитаны маской по кол-ву
+		// слотов ввода (без префикса). Сравниваем длину без префикса, чтобы не сравнивать
+		// "18 слотов" с "20 символами включая статичный префикс".
+		const prefix = props.mask?.emitFormatted ? props.mask.prefix : undefined;
+		const val = prefix && raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
 
 		if (!r.required && !val.trim()) return null;
 		if (r.required  && !val.trim()) return validationMessages.required();
@@ -27,11 +34,11 @@ export function useBcInput(
 		return null;
 	};
 
-	const { internalErrorMessage, isDirty, isValid, validate, resetError } = useFieldError(
+	const { internalErrorMessage, isDirty, isValidRef, isValid, validate, resetError } = useFieldError(
 		() => modelValue.value,
 		() => props.externalErrorMessage ?? null,
 		getError,
 	);
 
-	return { internalErrorMessage, isDirty, isValid, validate, resetError };
+	return { internalErrorMessage, isDirty, isValidRef, isValid, validate, resetError };
 }

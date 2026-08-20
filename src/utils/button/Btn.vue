@@ -47,6 +47,8 @@
 		opacity: 0.7;
 		cursor: wait !important;
 		pointer-events: none;
+		display: flex;
+		gap: 8px;
 	}
 
 	.btn-spinner {

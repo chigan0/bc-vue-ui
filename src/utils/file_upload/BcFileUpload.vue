@@ -83,7 +83,7 @@
 			class="bc-file-upload__input"
 			@change="onInputChange"
 		/>
-		<div class="flex-col gap-24">
+		<div class="bc-file-upload__wrap flex-col">
 			<!-- Custom trigger slot -->
 			<slot v-if="!props.hideDropzone && $slots.trigger" name="trigger" :open="open" :files="allFiles" :has-files="hasFiles"></slot>
 
@@ -112,13 +112,13 @@
 
 				<div class="bc-file-upload__content flex w-100 flex-center">
 					<slot>
-						<div class="bc-file-upload__df-help-block flex-column-center gap-16">
-							<img :src="DecorImage" alt="">
+						<div class="bc-file-upload__df-help-block flex-column-center">
+							<img :src="DecorImage" alt="" class="bc-file-upload__illustration">
 
 							<div class="flex-column-center gap-6">
 								<p class="df-help-block-txt text-center">
-									{{ t('bc.fileUpload.dragText') }}
-									<span>{{ t('bc.fileUpload.attach') }}</span>
+									{{ props.dragText ?? t('bc.fileUpload.dragText') }}
+									<span>{{ props.attachText ?? t('bc.fileUpload.attach') }}</span>
 								</p>
 
 								<span class="font-0d875">
@@ -164,6 +164,10 @@
 		display: none;
 	}
 
+	.bc-file-upload__wrap {
+		gap: var(--bc-file-upload-gap, 24px);
+	}
+
 	.bc-file-upload__label {
 		position: relative;
 		display: flex;
@@ -200,8 +204,23 @@
 		position: relative;
 	}
 
+	.bc-file-upload__df-help-block{
+		gap: var(--bc-file-upload-df-help-block, 16px )
+	}
+
 	.bc-file-upload__df-help-block span{
 		color: var(--bc-file-upload-sub-color, var(--gray-600));
+	}
+
+	.bc-file-upload__illustration{
+		display: var(--bc-file-upload-illustration-display, block);
+		width: var(--bc-file-upload-illustration-size, 68px);
+		height: auto;
+	}
+
+	.df-help-block-txt{
+		font-size: var(--bc-file-upload-text-size, 1rem);
+		line-height: 130%;
 	}
 
 	.df-help-block-txt span{

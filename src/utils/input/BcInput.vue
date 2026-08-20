@@ -32,9 +32,10 @@
 					inputClasses,
 					slots.icon && props.iconPosition === 'left'  && 'bc-input--icon-left',
 					slots.icon && props.iconPosition === 'right' && 'bc-input--icon-right',
+					showActions && 'bc-input--has-actions',
 				]"
-				:type="e.type === 'number' || e.type === 'digits' ? 'text' : e.type"
-				:inputmode="e.type === 'digits' ? 'numeric' : e.type === 'number' ? 'decimal' : undefined"
+				:type="effectiveParams.type === 'number' || effectiveParams.type === 'digits' ? 'text' : effectiveParams.type"
+				:inputmode="effectiveParams.type === 'digits' ? 'numeric' : effectiveParams.type === 'number' ? 'decimal' : undefined"
 				:value="displayValue"
 				v-bind="props.floatingLabel ? filteredAttrs : attrs"
 				:readonly="props.readonly"
@@ -42,6 +43,20 @@
 				@input="onInput"
 				@blur="onBlur"
 			/>
+
+			<span v-if="showActions" class="bc-input__actions">
+				<slot v-if="slots.actions" name="actions" :clear="onClear" :has-value="hasValue" />
+				<button
+					v-else-if="props.clearable && hasValue"
+					type="button"
+					class="bc-input__clear"
+					tabindex="-1"
+					@mousedown.prevent
+					@click="onClear"
+				>
+					<x-mark-icon class="icon" />
+				</button>
+			</span>
 		</fieldset>
 
 		<transition name="fade" mode="out-in">
@@ -53,10 +68,11 @@
 </template>
 
 <script setup lang="ts"> 
-	import { useAttrs, useSlots, computed, ref, watch, onMounted, onUnmounted, nextTick } from 'vue';
+	import { useAttrs, useSlots, computed, ref, watch, onMounted, nextTick } from 'vue';
+	import { XMarkIcon } from '@heroicons/vue/24/outline';
 	import { useBcInput } from './useBcInput';
-	import { debounce } from '../utils';
-	import type { BcInputProps, BcInputEmits, BcInputExpose, ModelValue } from './types';
+	import { useBcInputValue } from './useBcInputValue';
+	import type { BcInputProps, BcInputEmits, BcInputExpose } from './types';
 
 	// ==============================
 	// Props, Emits, Attrs
@@ -75,17 +91,6 @@
 	const iconRef    = ref<HTMLElement | null>(null);
 	const fieldsetRef = ref<HTMLElement | null>(null);
 
-	let _debouncedEmit: ReturnType<typeof debounce> | null = null;
-	const emitModelValue = (value: ModelValue) => {
-		if (props.debounce) {
-			if (!_debouncedEmit) _debouncedEmit = debounce((v: ModelValue) => emit('update:modelValue', v), props.debounce);
-			(_debouncedEmit as (v: ModelValue) => void)(value);
-		} else {
-			emit('update:modelValue', value);
-		}
-	};
-	onUnmounted(() => _debouncedEmit?.cancel());
-
 	onMounted(() => nextTick(() => {
 		if (!iconRef.value || !fieldsetRef.value) return;
 		const { width, height } = iconRef.value.getBoundingClientRect();
@@ -94,35 +99,24 @@
 		fieldsetRef.value.style.setProperty('--bc-icon-h', `${height}px`);
 	}));
 
-	// Эффективные параметры: пропс > маска > дефолт
-	const e = computed(() => {
-		const mp = props.mask?.inputProps;
+	// ==============================
+	// Значение / маска: rawValue, displayValue, onInput, эмит наружу
+	// ==============================
+	const { effectiveParams, rawValue, displayValue, onInput, resetValue, clearValue } = useBcInputValue(props, emit);
 
-		const params = {
-			type: props.type ?? mp?.type ?? 'text',
-			maxLen: props.maxLen ?? mp?.maxLen,
-			minLen: props.minLen ?? mp?.minLen,
-			required: props.required ?? mp?.required,
-			equalLength: props.equalLength ?? mp?.equalLength,
-			email: props.email ?? mp?.email,
-		};
+	// hasValue — есть ли что стирать (для clearable и слота #actions)
+	const hasValue = computed(() => displayValue.value != null && String(displayValue.value).length > 0);
 
-		return params
+	// showActions — рисуем правый блок, если дали #actions (всегда, содержимое решает родитель)
+	// или включили clearable и есть что стирать. readonly — вообще не показываем.
+	const showActions = computed(() => {
+		if (props.readonly) return false;
+		if (slots.actions) return true;
+		return !!props.clearable && hasValue.value;
 	});
 
 	// --- Логика для Floating Label ---
 	const isFocused = ref(false);
-
-	// Внутреннее хранилище сырого ввода (raw)
-	// Инпут всегда помнит оригинал того что юзер ввёл
-	const rawValue = ref<string>(
-		props.modelValue != null ? String(props.modelValue) :
-		props.default    != null ? String(props.default)    : ''
-	);
-
-	if (props.default != null && props.modelValue == null) {
-		emit('update:modelValue', props.default);
-	}
 
 	// 1. Получаем текст placeholder из 'attrs'
 	const placeholderText = computed(() => attrs.placeholder as string | undefined);
@@ -134,13 +128,7 @@
 		return newAttrs;
 	});
 
-	// 3. displayValue — то что юзер видит в поле
-	const displayValue = computed(() => {
-		if (props.mask) return props.mask.format(rawValue.value);
-		return rawValue.value;
-	});
-
-	// 4. Главная логика: label "всплыл", если (фокус ИЛИ есть значение)
+	// 3. Главная логика: label "всплыл", если (фокус ИЛИ есть значение)
 	const isLabelFloated = computed(() => {
 		return isFocused.value || (displayValue.value != null && String(displayValue.value).length > 0);
 	});
@@ -150,32 +138,23 @@
 	// ==============================
 	// Подключение "Мозга" (useBcInput)
 	// ==============================
-	
-	// Подставляем default когда он пришёл асинхронно (схема загрузилась), но юзер ещё ничего не ввёл
-	watch(() => props.default, (def) => {
-		if (def != null && props.modelValue == null && rawValue.value === '') {
-			rawValue.value = String(def);
-			emit('update:modelValue', def);
-		}
-	});
-
-	// Синхронизация rawValue если modelValue изменился снаружи
-	watch(() => props.modelValue, (newVal) => {
-		const str = newVal != null ? String(newVal) : '';
-		if (str !== rawValue.value) {
-			rawValue.value = str;
-		}
-	});
 
 	// Передаем в хук пропсы и v-model (как ref)
 	const modelValueRef = computed(() => props.modelValue ?? null);
-	
+
 	const {
 		internalErrorMessage,
+		isValidRef,
 		isValid,
 		validate,
 		resetError,
-	} = useBcInput(props, modelValueRef, e);
+	} = useBcInput(props, modelValueRef, effectiveParams);
+
+	// Ключ = само значение, пока оно валидно, иначе константа false. Так эмит стреляет
+	// и на переключении валидности, и на замене одного валидного значения другим
+	// (напр. один полный ИИН на другой) — а не только на false→true/true→false.
+	const validChangeKey = computed(() => (isValidRef.value ? modelValueRef.value : false));
+	watch(validChangeKey, () => emit('valid-change', isValidRef.value));
 
 	// ==============================
 	// Вычисление финальной ошибки
@@ -197,61 +176,6 @@
 		if (props.mask?.prefix && rawValue.value === '') {
 			const target = event.target as HTMLInputElement;
 			target.value = props.mask.prefix;
-		}
-	};
-
-	const onInput = (event: Event): void => {
-		const target = event.target as HTMLInputElement;
-		let input = target.value;
-
-		// Маска — убираем форматирование и prefix, оставляем только raw цифры юзера
-		if (props.mask) {
-			// Убираем prefix из начала если есть
-			const prefix = props.mask.prefix ?? '';
-			if (prefix && input.startsWith(prefix)) {
-				input = input.slice(prefix.length);
-			}
-			input = input.replace(/[^\d\w]/g, '');
-		}
-
-		// type="number" — фильтруем
-		if (e.value.type === 'number') {
-			input = input.replace(/[^\d.\-]/g, '');
-			input = input.replace(/(?!^)-/g, '');
-			const parts = input.split('.');
-			if (parts.length > 2) input = parts[0] + '.' + parts.slice(1).join('');
-		}
-
-		// type="digits" — только цифры, эмитит строку
-		if (e.value.type === 'digits') {
-			input = input.replace(/\D/g, '');
-		}
-
-		// Обрезаем по maxLen или equalLength
-		const limit = e.value.maxLen ?? e.value.equalLength;
-		if (limit != null && input.length > limit) {
-			input = input.slice(0, limit);
-		}
-
-		// Сохраняем raw
-		rawValue.value = input;
-
-		// Обновляем отображение
-		if (props.mask) {
-			target.value = props.mask.format(input);
-		} else if (e.value.type === 'number' || (limit != null && target.value !== input)) {
-			target.value = input;
-		}
-
-		// Emit modelValue
-		if (input === '') {
-			emitModelValue(null);
-		} else if (e.value.type === 'number') {
-			const num = Number(input);
-			emitModelValue(input === '-' || input === '.' ? null : (isNaN(num) ? null : num));
-		} else {
-			const value = props.mask?.parse ? props.mask.parse(input) : input;
-			emitModelValue(value === '' ? null : value);
 		}
 	};
 
@@ -288,10 +212,15 @@
 	// Public API (для родителя)
 	// ==============================
 	const reset = () => {
-		const def = props.default ?? null;
-		rawValue.value = def != null ? String(def) : '';
+		resetValue();
 		resetError();
-		emit('update:modelValue', def);
+	};
+
+	// onClear — кнопка-крестик (clearable) или #actions слот вызывает это через :clear.
+	// В отличие от reset() откатывает не к default, а в null (см. clearValue).
+	const onClear = () => {
+		clearValue();
+		resetError();
 	};
 
 	defineExpose<BcInputExpose>({
@@ -419,6 +348,42 @@
 	.bc-input--icon-left  { padding-left: calc( var(--bc-icon-gap, 6px) + var(--bc-icon-w) + var(--bc-icon-l-gap, 12px)); }
 	/* calc(var(--bc-icon-r-gap, 12px) */
 	.bc-input--icon-right { padding-right: calc( var(--bc-icon-gap, 6px) + var(--bc-icon-w) + var(--bc-icon-r-gap, 12px)); }
+
+	/* --- Actions (clearable / #actions слот) --- */
+
+	.bc-input__actions {
+		position: absolute;
+		z-index: 1;
+		top: 50%;
+		right: var(--bc-actions-r-gap, 10px);
+		transform: translateY(-50%);
+		display: flex;
+		align-items: center;
+		gap: var(--bc-actions-gap, 4px);
+	}
+
+	.bc-input--has-actions { padding-right: var(--bc-input-actions-space, 34px); }
+
+	.bc-input__clear {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 20px;
+		height: 20px;
+		padding: 0;
+		border: none;
+		background: transparent;
+		color: var(--bc-input-icon-color, #9CA3AF);
+		cursor: pointer;
+		transition: color .15s ease;
+	}
+
+	.bc-input__clear:hover { color: var(--bc-input-clear-hover-color, #6B7280); }
+
+	.bc-input__clear .icon {
+		width: 16px;
+		height: 16px;
+	}
 
 	/* --- Анимации --- */
 
