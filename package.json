@@ -5,6 +5,17 @@
 	"type": "module",
 	"main": "./index.ts",
 	"types": "./index.ts",
+	"exports": {
+		".": "./index.ts",
+		"./vite": "./config/vite-plugin.ts",
+		"./assets/css/*": "./src/assets/css/*"
+	},
+	"files": [
+		"src",
+		"index.ts",
+		"config",
+		"README.md"
+	],
 	"scripts": {
 		"dev": "vite",
 		"test": "vitest",

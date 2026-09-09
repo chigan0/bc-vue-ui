@@ -36,25 +36,32 @@ git clone <bc-vue-ui-repo-url> packages/bc-vue-ui
 
 ### 3. vite.config.ts
 
-```ts
-import { fileURLToPath, URL } from 'node:url'
+Кит отдаёт свой интеграционный плагин — добавь его в `plugins`. Он ставит `resolve.dedupe`
+для общих пиров (`vue`, `vue-i18n`, `@heroicons/vue` — один инстанс на всех) и исключает кит
+из `optimizeDeps` (потребляется как исходник, префбандл ломает `.vue`).
 
-resolve: {
-  alias: {
-    '@bibizyanki/bc-vue-ui': fileURLToPath(new URL('./packages/bc-vue-ui', import.meta.url)),
-  }
-}
+```ts
+import vue from '@vitejs/plugin-vue'
+import { bcVueUi } from '@bibizyanki/bc-vue-ui/vite'
+
+export default defineConfig({
+  plugins: [vue(), bcVueUi()],
+})
 ```
+
+`bcVueUi({ ssr: true })` — под Nuxt / vite-ssr (не выносить кит во `ssr.external`).
+Любое поле переопределяется своим `mergeConfig` поверх.
 
 ### 4. tsconfig.app.json
 
-```json
+Ссылайся на entry кита, **не глобь** его — иначе TS потащит `playground/` и `tests/`.
+
+```jsonc
 {
-  "include": ["packages/bc-vue-ui/**/*", "packages/bc-vue-ui/**/*.vue"],
+  "include": ["src", "packages/bc-vue-ui/index.ts"],
   "compilerOptions": {
     "paths": {
-      "@bibizyanki/bc-vue-ui": ["./packages/bc-vue-ui/index.ts"],
-      "@bibizyanki/bc-vue-ui/*": ["./packages/bc-vue-ui/*"]
+      "@bibizyanki/bc-vue-ui": ["./packages/bc-vue-ui/index.ts"]
     }
   }
 }
@@ -103,24 +110,27 @@ git clone <bc-vue-ui-repo-url> packages/bc-vue-ui
 ### 2. nuxt.config.ts
 
 ```ts
+import { bcVueUi } from '@bibizyanki/bc-vue-ui/vite'
+
 export default defineNuxtConfig({
   alias: {
     '@bibizyanki/bc-vue-ui': './packages/bc-vue-ui',
   },
-  css: [
-    '@bibizyanki/bc-vue-ui/src/assets/css/reset.css',
-    '@bibizyanki/bc-vue-ui/src/assets/css/bibizyanki_utils.css',
-  ],
+  vite: {
+    plugins: [bcVueUi({ ssr: true })],
+  },
 })
 ```
+
+CSS кита грузит `initBcUi()` — ручные `css: [...]` не нужны.
 
 ### 3. plugins/bc-ui.ts
 
 ```ts
 import { initBcUi } from '@bibizyanki/bc-vue-ui'
 
-export default defineNuxtPlugin((nuxtApp) => {
-  initBcUi({ i18n: nuxtApp.$i18n as any })
+export default defineNuxtPlugin(async (nuxtApp) => {
+  await initBcUi({ i18n: nuxtApp.$i18n as any })
 })
 ```
 
