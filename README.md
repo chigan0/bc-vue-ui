@@ -62,18 +62,20 @@ resolve: {
 
 ### 5. main.ts
 
-```ts
-import '@bibizyanki/bc-vue-ui/src/assets/css/reset.css'
-import '@bibizyanki/bc-vue-ui/src/assets/css/bibizyanki_utils.css'
+`initBcUi()` — `async`, сам подгружает CSS кита. Вызывать **до** `app.mount()`.
 
+```ts
 import i18n from './i18n'
 import { initBcUi } from '@bibizyanki/bc-vue-ui'
 
 const app = createApp(App)
 app.use(i18n)
-initBcUi({ i18n })
+
+await initBcUi({ i18n })   // грузит theme.css + bibizyanki_utils.css (+ reset.css, если не отключить)
 app.mount('#app')
 ```
+
+> Ручные `import '.../assets/css/*.css'` больше не нужны — `initBcUi()` грузит их сам.
 
 ### 6. .gitignore
 
@@ -147,14 +149,30 @@ export default defineNuxtPlugin((nuxtApp) => {
 ```ts
 import { initBcUi } from '@bibizyanki/bc-vue-ui'
 
-initBcUi({ i18n })
+await initBcUi({ i18n })
 ```
 
-`initBcUi()` делает:
-- Сохраняет ссылку на функцию `t()` для внутреннего использования компонентами
-- Автоматически регистрирует встроенные переводы (ru, kk) через `mergeLocaleMessage`
+`initBcUi()` — **`async`**. Вызывать один раз, **до** `app.use(router)` / `app.mount()`. Делает:
+- Подгружает CSS кита: `theme.css` + `bibizyanki_utils.css` всегда, `reset.css` — если не передать `cssUseReset: false`
+- Сохраняет ссылку на `t()` для внутреннего использования компонентами
+- Регистрирует встроенные переводы (ru, kk) под namespace `bc` через `mergeLocaleMessage`
 
-Все компоненты пакета используют `t()` через единую точку — `src/core/i18n.ts`. Пакет не импортирует ничего из хост-проекта.
+Все компоненты используют `t()` через единую точку — `src/core/i18n/`. Пакет не импортирует ничего из хост-проекта.
+
+Если `initBcUi()` не вызван (или вызван без `await` уже после `mount`) — компоненты покажут сырые ключи переводов и предупреждение в консоли.
+
+### Темизация
+
+Токены темы — в `src/assets/css/theme.css` (только `:root`). Конвенция: `--cl-*` для цветов, `--bg-*` для фонов (не `--color-*`). Переопределяй у себя на `:root`/`html`/`body`:
+
+```css
+:root {
+  --cl-primary: #4769F2;
+  --cl-danger:  #DC2626;
+}
+```
+
+Тонкая настройка компонентов — через `--bc-<компонент>-*` (см. таблицы в каталоге).
 
 ---
 
@@ -270,39 +288,48 @@ import type {
 
 ## Структура пакета
 
+Atomic Design. Слои `atoms` / `molecules` / `organisms` делятся на семантические группы (`form`,
+`overlay`, `navigation`, `data-display`, `feedback`, `action`, `behavior`); имена групп намеренно
+повторяются между слоями. Папки — kebab-case.
+
 ```
 src/
-├── core/           — initBcUi(), внутренний t()
-├── utils/          — базовые компоненты
-│   ├── button/         Кнопки (Btn, BcIconBtn, BcDotsBtn)
-│   ├── input/          Инпут с валидацией и масками
-│   ├── dropdown/       Выпадающий список
-│   ├── multi_select/   Мульти-выбор с поиском
-│   ├── modal/          Модальное окно (4 варианта анимации)
-│   ├── tabs/           Табы
-│   ├── pagination/     Пагинация
-│   ├── skeleton/       Скелетон-загрузка
-│   ├── alert/          Алерт-уведомления
-│   ├── file_upload/    Загрузка файлов (drag & drop)
-│   ├── text/           Текст с обрезкой
-│   ├── common/         Чекбокс
-│   ├── indicators/     Индикатор boolean
-│   ├── empty_placeholder/  Заглушка пустого состояния
-│   ├── form_container/     Обёртки для форм (2 варианта)
-│   ├── tooltip/            Tooltip с позиционированием по углу
-│   ├── copy_wrapper/       Обёртка с кнопкой копирования в буфер
-│   ├── scroll/             Scroll observer
-│   └── utils/              Утилитарные функции
-├── widgets/        — составные виджеты
-│   ├── data_table/     Таблица данных (сортировка, пагинация, выделение)
-│   ├── detail_list/    Детальный просмотр с инлайн-редактированием
-│   ├── confirm_modal/  Модалка подтверждения (danger/warning/default)
-│   ├── form_create/    Генератор форм из схемы + форма в модалке
-│   ├── label_list/     Список «лейбл — значение» с вложенностью и копированием
-│   └── record_list/    CRUD-список записей с боковой модалкой
-├── i18n/           — встроенные переводы (ru, kk)
-└── assets/css/     — утилитарные CSS-классы
+├── core/        — initBcUi() + BcUiConfig ; core/i18n/ (внутренний t(), ru/kk)
+├── lib/         — composables/ (useFieldError, useActiveDescendant, createKeyMap, storage, …)
+│                  helpers/ (debounce, boolean) · scroll/ (BcScrollObserver)
+├── atoms/       — один неделимый контрол, не рендерит другие Bc*
+│   ├── action/(button)  form/(checkbox, toggle)
+│   ├── data-display/(icon, img, text, boolean-indicator)
+│   ├── navigation/(pagination)
+│   └── feedback/(copy, tooltip, skeleton, empty-placeholder)
+├── molecules/   — композит атомов или самодостаточный функциональный блок
+│   ├── form/(input, textarea, dropdown, multi-select)
+│   ├── overlay/(modal)  navigation/(tabs)  feedback/(alert)
+├── organisms/   — составные фичи (бывший src/widgets/)
+│   ├── form/(form-create, file-upload)
+│   ├── overlay/(confirm-modal, stepper-modal, modal-list)
+│   ├── data-display/(data-table, detail-list, label-list, record-list)
+│   └── navigation/(vertical-tabs)
+└── assets/css/  — reset.css · bibizyanki_utils.css · theme.css
 ```
+
+Публичный API плоский: всё (компоненты, типы, маски, enums) — из одного
+`import { X } from '@bibizyanki/bc-vue-ui'`, без глубоких путей.
+
+Удалено при переезде на Atomic: `BcEditableField`, `BcFormContainer`/`BcFormRow`/`BcFormB`/
+`BcFormBGroup`, Skeleton-пресеты (`SkeletonAvatar`/`Text`/`Image`/`Badge`), `SkeletonGroup`, `BcScrollArea`.
+
+## Тесты
+
+Vitest + happy-dom. `tests/` зеркалит `src/`.
+
+```bash
+npm run test        # watch
+npm run test:run    # один прогон (CI)
+npm run test:cov    # + отчёт покрытия
+```
+
+CI (`.github/workflows/ci.yml`): на push/PR → `typecheck` + `test:run`.
 
 ---
 
