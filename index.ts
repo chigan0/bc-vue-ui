@@ -1,4 +1,5 @@
-export { initBcUi, type BcUiConfig } from "./src/core/i18n";
-export * from "./src/utils";
-export * from "./src/widgets";
-export * from "./src/i18n";
+export { initBcUi, type BcUiConfig, bcRu, bcKk } from "./src/core";
+export * from "./src/lib";
+export * from "./src/atoms";
+export * from "./src/molecules";
+export * from "./src/organisms";

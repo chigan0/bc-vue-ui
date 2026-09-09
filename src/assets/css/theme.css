@@ -1,0 +1,89 @@
+/* ============================================================
+   theme.css — дефолтная тема кита.
+   Только :root-токены (+ модификаторы табов). Хост переопределяет
+   любой токен у себя; компоненты кита читают их без литеральных фолбэков.
+   Element-стили, layout, кнопочные классы и т.п. — забота хоста.
+   ============================================================ */
+
+:root {
+	/* --- Типографика --- */
+	--font-size-base: clamp(0.9rem, 1vw + 0.5rem, 1rem);
+
+	/* --- Brand (логотип, шапки, sidebar) --- */
+	--cl-brand:        #2D3277;
+	--cl-brand-dark:   #171B4B;
+	--cl-black:		   #2E2E30;
+
+	/* --- Primary (кнопки, ссылки, фокус) --- */
+	--cl-primary:        #4769F2;
+	--cl-primary-accent: #4047A6;
+	--cl-primary-muted:  #8893BD; 
+
+	/* --- Secondary --- */
+	--cl-secondary: #2D3277;
+
+	/* --- Нейтральные --- */
+	--cl-white:        #ffffff;
+	--cl-background:   #191A20;
+	--cl-neutral-bg:   #F3F4F6;
+	--cl-sub-shade1:   #8C8A98;
+	--cl-disabled:     #E0E0E0;
+
+	/* --- Статусы (формы, валидация, confirm) --- */
+	--cl-error:   #E36161;
+	--cl-red:     #B13A3C;
+	--cl-success: #059669;
+	--cl-warning: #B45309;
+	--cl-info:    #1D4ED8;
+	--cl-danger:  #DC2626;
+
+	/* --- Серая шкала --- */
+	--gray-25:  #F2F6F8;
+	--gray-50:  #E5ECEF;
+	--gray-100: #EAEAEA;
+	--gray-200: #DCDCDC; 
+	
+	/* d1d5db */
+
+	--gray-400: #C0C7D2;
+	--gray-500: #6B7280;
+	--gray-600: #A7A7A7;
+	--gray-700: #667780;
+	--gray-750: #696A78;
+	--gray-950: #15141A;
+
+	/* --- Размеры кнопок (padding / font) --- */
+	--btn-padding-xs: 4px 10px;
+	--btn-padding-sm: 8px 14px;
+	--btn-padding-md: 10px 18px;
+	--btn-padding-lg: 14px 22px;
+	--btn-padding-xl: 18px 26px;
+
+	--btn-font-xs: 0.75rem;
+	--btn-font-sm: 0.875rem;
+	--btn-font-md: 1rem;
+	--btn-font-lg: 1.125rem;
+	--btn-font-xl: 1.25rem;
+
+	/* --- Алиасы / семантика, которую компоненты читают без фолбэка --- */
+	--cl-text-secondary: var(--gray-500);
+	--gray-500-1: var(--gray-500);
+	--cl-1: var(--gray-500);
+	--bc-input-font-size: var(--font-size-base);
+	--bc-row-hover-bg: var(--gray-25);
+
+	/* --- z-index стек (data-table sticky-слои) --- */
+	--bc-data-table-checkbox: 2;
+	--header-index: 10;
+	--more-content-index: 20;
+}
+
+/* Модификаторы табов — вешаются на обёртку вокруг BcTabs / BcTabSwitcher */
+.brand-tabs {
+	--active-bg: var(--cl-brand-dark);
+}
+
+.small-tabs {
+	--font-size: 0.875rem;
+	--item-padding: 8px 18px;
+}

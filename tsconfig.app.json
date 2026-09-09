@@ -1,0 +1,29 @@
+{
+	"compilerOptions": {
+		"moduleResolution":     "bundler",
+		"module":               "ESNext",
+		"lib":                  ["ESNext", "DOM", "DOM.Iterable"],
+		"target":               "ESNext",
+		"strict":               true,
+		"skipLibCheck":         true,
+		"resolveJsonModule":    true,
+		"isolatedModules":      true,
+		"verbatimModuleSyntax": true,
+		"noEmit":               true,
+		"types":                [],
+
+		"paths": { 
+			"@/*": ["./playground/*"],
+			"@bibizyanki/bc-vue-ui": ["./index.ts"] 
+		}
+	},
+
+	"include": [
+		"index.ts",
+		"src/**/*.ts",
+		"src/**/*.vue",
+		"playground/**/*.ts",
+		"playground/**/*.vue",
+		"tests/**/*.ts",
+	]
+}
