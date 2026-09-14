@@ -222,7 +222,7 @@
 	}
 
 	.bc-stepper-modal__line.is-filled {
-		background: var(--cl-primary, #2563EB);
+		background: var(--color-primary-600, var(--color-primary-600));
 	}
 
 	.bc-stepper-modal__step.is-active {
@@ -231,7 +231,7 @@
 	}
 
 	.bc-stepper-modal__step.is-active .bc-stepper-modal__dot {
-		background: var(--cl-primary, #2563EB);
+		background: var(--color-primary-600, var(--color-primary-600));
 		color: #fff;
 	}
 
@@ -240,7 +240,7 @@
 	}
 
 	.bc-stepper-modal__step.is-done .bc-stepper-modal__dot {
-		background: var(--cl-primary, #2563EB);
+		background: var(--color-primary-600, var(--color-primary-600));
 		color: #fff;
 	}
 
@@ -262,7 +262,7 @@
 		width: 28px;
 		height: 28px;
 		border: 3px solid #e2e8f0;
-		border-top-color: var(--cl-primary, #2563EB);
+		border-top-color: var(--color-primary-600, var(--color-primary-600));
 		border-radius: 50%;
 		animation: bc-stepper-spin 0.6s linear infinite;
 	}

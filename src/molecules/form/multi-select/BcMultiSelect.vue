@@ -247,7 +247,7 @@
 	}
 
 	.bc-ms--disabled {
-		background-color: var(--gray-100);
+		background-color: var(--grey-100);
 		cursor: not-allowed;
 		opacity: 0.8;
 	}
@@ -264,7 +264,7 @@
 	}
 
 	.bc-ms--invalid {
-		border-color: var(--bc-ms-error-border, var(--cl-danger));
+		border-color: var(--bc-ms-error-border, var(--color-danger));
 	}
 
 	/* Head */
@@ -274,7 +274,7 @@
 	}
 
 	.bc-ms__placeholder {
-		color: #9ca3af;
+		color: var(--color-neutral);
 	}
 
 	.bc-ms__chip {
@@ -282,8 +282,8 @@
 		align-items: center;
 		gap: 4px;
 		padding: 2px 8px;
-		background-color: var(--bc-ms-chip-bg, var(--gray-25));
-		color: var(--bc-ms-chip-color, var(--cl-brand-dark));
+		background-color: var(--bc-ms-chip-bg, var(--grey-25));
+		color: var(--bc-ms-chip-color, var(--color-primary-600));
 		border-radius: var(--bc-ms-chip-radius, 6px);
 		font-size: var(--bc-ms-chip-font, 0.875rem);
 		font-weight: 500;
@@ -306,7 +306,7 @@
 	}
 
 	.bc-ms__chip-remove:hover {
-		color: var(--cl-danger);
+		color: var(--color-danger);
 	}
 
 	.bc-ms__clear {
@@ -324,7 +324,7 @@
 	}
 
 	.bc-ms__clear:hover {
-		color: var(--cl-danger);
+		color: var(--color-danger);
 	}
 
 	/* Arrow */
@@ -342,8 +342,8 @@
 		position: absolute;
 		left: 0;
 		width: 100%;
-		background: var(--cl-white);
-		border: 1px solid var(--gray-50);
+		background: var(--color-white);
+		border: 1px solid var(--grey-50);
 		border-radius: var(--bc-ms-radius, 8px);
 		box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 		z-index: var(--bc-ms-z-index, 100);
@@ -358,7 +358,7 @@
 	.bc-ms__search {
 		width: 100%;
 		padding: 8px 10px;
-		border: 1px solid var(--gray-50);
+		border: 1px solid var(--grey-50);
 		border-radius: 6px;
 		font-size: 0.8125rem;
 		outline: none;
@@ -399,7 +399,7 @@
 	}
 
 	.bc-ms__head:focus-visible {
-		outline: var(--bc-ms-focus-outline, 2px solid var(--cl-primary));
+		outline: var(--bc-ms-focus-outline, 2px solid var(--color-primary-600));
 		outline-offset: -2px;
 	}
 
@@ -412,7 +412,7 @@
 		padding: 8px 14px;
 		border-bottom: 1px solid #f1f5f9;
 		font-size: 0.8125rem;
-		color: var(--gray-500-1);
+		color: var(--color-neutral);
 	}
 
 	.bc-ms__toggle-all:hover {
@@ -428,7 +428,7 @@
 	.bc-ms__hint {
 		padding: 6px 14px;
 		font-size: 0.75rem;
-		color: var(--cl-danger);
+		color: var(--color-danger);
 		border-top: 1px solid #f1f5f9;
 	}
 
@@ -436,7 +436,7 @@
 	.bc-ms__error p {
 		margin-left: 5px;
 		margin-top: 5px;
-		color: var(--cl-error);
+		color: var(--color-error);
 		font-size: var(--bc-input-error-font-size, 0.875rem);
 	}
 
@@ -452,7 +452,7 @@
 		display: inline-block;
 		width: 20px;
 		height: 20px;
-		border: 2px solid var(--gray-50);
+		border: 2px solid var(--grey-50);
 		border-top-color: #94a3b8;
 		border-radius: 50%;
 		animation: bc-ms-spin 0.6s linear infinite;

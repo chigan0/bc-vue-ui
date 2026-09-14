@@ -158,19 +158,21 @@ d<script setup lang="ts" generic="T extends TableRow">
 		--more-content-index: 10;
 		--bc-data-table-checkbox: 10;
 
-		--bc-cell-underline-style:       dotted;
-		--bc-cell-underline-style-hover: solid;
-		--bc-cell-underline-offset:      3px;
-		--bc-cell-underline-color:       currentColor;
+		--bc-cell-underline-style:       	dotted;
+		--bc-cell-underline-style-hover: 	solid;
+		--bc-cell-underline-offset:      	3px;
+		--bc-cell-underline-color:       	currentColor;
 
-		--bc-row-hover-bg:         	   #F9FAFB;
-		--bc-row-hover-transition: 		 .25s;
-	}
+		--bc-row-hover-bg:         	   	  #F9FAFB;
+		--bc-row-hover-transition: 		 	.25s;
+		--bc-cell-padding-h: 				16px 24px;
+		--bc-cell-padding-b:				22px 24px;
+	}	
 
 	.bc-table__data{
 		flex: 1 1;
 		display: flex;
-	}
+	} 
 
 	.bc-table-container{
 		padding: 14px 24px;

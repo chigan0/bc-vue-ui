@@ -7,7 +7,9 @@
 </script>
 
 <template>
-	<bc-btn v-bind="props" class="bc-dots-btn">
+	<bc-btn v-bind="props" class="bc-dots-btn flex-column-center">
+		<div aria-hidden="true"></div>
+		<div aria-hidden="true"></div>
 		<div aria-hidden="true"></div>
 		<slot />
 	</bc-btn>
@@ -15,45 +17,32 @@
 
 <style scoped>
 	.bc-dots-btn{
+		gap: var(--bc-dots-gap, 2.5px);
 		position: relative;
 		width: var(--bc-dots-btn-w, 35px);
 		height: var(--bc-dots-btn-h, 35px);
 		border-radius: var(--bc-dots-btn-radius, 8px);
 		cursor: pointer;
 		transition: background-color .1875s, opacity .3s;
-		background-color: var(--bc-dots-btn-bg, var(--cl-white));
-		border: var(--bc-dots-btn-border, 1px solid var(--cl-black));
+		background-color: var(--bc-dots-btn-bg, var(--color-white));
+		border: var(--bc-dots-btn-border, 1px solid var(--color-black));
 	}
 
 	.bc-dots-btn:hover{
 		opacity: .7;
 	}
 
-	.bc-dots-btn::before,
-	.bc-dots-btn::after,
-	.bc-dots-btn div:first-child {
+	.bc-dots-btn div{
 		content: "";
 		display: block;
 		width: var(--bc-dots-btn-dot-w, 3px);
 		height: var(--bc-dots-btn-dot-h, 3px);
-		background: var(--bc-dots-btn-dot-cl, var(--cl-black));
+		background: var(--bc-dots-btn-dot-cl, var(--color-black));
 		border-radius: 50%;
-		position: absolute;
-		left: 50%;
-		top: 50%;
-		transform: translate(-50%, -50%);
+		width: 3px;
+		height: 3px;
 		font-weight: 600;
 		cursor: pointer;
 		z-index: 1;
-	}
-
-	.bc-dots-btn::before{
-		top: 30%;
-		/* transform: translate(-50%, -50%); */
-	}
-
-	.bc-dots-btn::after{
-		top: 70%;
-		/* transform: translate(-50%, -50%); */
 	}
 </style>

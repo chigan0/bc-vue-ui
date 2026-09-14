@@ -227,13 +227,13 @@
 	}
 
 	.bc-form-create__required {
-		color: var(--cl-error, #ef4444);
+		color: var(--color-error, #ef4444);
 		margin-left: 2px;
 	}
 
 	.bc-form-create__description {
 		font-size: 0.8125rem;
-		color: var(--gray-500-1);
+		color: var(--grey-500-1);
 		margin: 0;
 	}
 
@@ -263,7 +263,7 @@
 		font-size: 0.875rem;
 		font-weight: 500;
 		color: #fff;
-		background-color: var(--cl-primary, var(--cl-primary));
+		background-color: var(--color-primary-600, var(--color-primary-600));
 		border: none;
 		border-radius: 10px;
 		cursor: pointer;

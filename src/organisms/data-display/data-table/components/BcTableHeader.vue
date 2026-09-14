@@ -178,8 +178,8 @@
 	}
 
 	.table-header__vis-el{
-		border: 1.5px solid var(--bc-vis-el-br-color, var(--cl-brand));
-		color: var(--bc-vis-el-color, var(--cl-brand));
+		border: 1.5px solid var(--bc-vis-el-br-color, var(--color-primary-600));
+		color: var(--bc-vis-el-color, var(--color-primary-600));
 	}
 
 	.th-filter-btn{

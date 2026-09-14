@@ -10,5 +10,10 @@
 		"types":            ["node"]
 	},
 
-	"include": ["vite.config.ts", "vite.base.ts", "vitest.config.ts", "config/**/*.ts"]
+	"include": [
+		"vite.config.ts", 
+		"vite.base.ts", 
+		"vitest.config.ts",
+		"config/**/*.ts"
+	]
 }

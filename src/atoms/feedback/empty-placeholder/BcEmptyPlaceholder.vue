@@ -65,7 +65,7 @@
 
 	.bc-empty-placeholder__body > span{
 		font-size: var(--bc-placeholder-subtitle-font-size, 0.875rem);
-		color: var(--cl-text-secondary);
+		color: var(--color-text-secondary);
 	}
 
 	.bc-empty-placeholder__illustration{

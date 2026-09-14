@@ -1,7 +1,5 @@
 <script lang="ts" setup>
 	import { toRef, computed } from "vue";
-	import { t } from '../../../../core/i18n';
-	import { InboxIcon } from '@heroicons/vue/24/outline';
 	import { BcCheckbox } from "../../../../atoms/form/checkbox";
 	import { BcBooleanIndicator } from "../../../../atoms/data-display/boolean-indicator";
 	import { isBooleanLike, type BooleanLike } from "../../../../lib/helpers";
@@ -161,12 +159,16 @@
 
 				<div 
 					v-else-if="!tableBody.length" 
-					class="flex-column-center grow-1 gap-16 bc-data-table__empty"
+					class="flex-column-center grow-1 gap-26 bc-data-table__empty"
 				>
-					<div class="bc-data-table__empty-circle">
-						<inbox-icon class="bc-data-table__empty-icon"/>
+					<img 
+						src="../../../../assets/img/undraw_no-data_ig65 1.svg" 
+						alt="Иконка пустой таблицы"
+					>
+					<div class="flex-col gap-8">
+						<p class="font-1d25 font-500">Нет данных</p>
+						<span>Добавьте, чтобы они отобразились здесь</span>
 					</div>
-					<p class="font-0d875 sub-text">{{ t('bc.table.emptyTitle') }}</p>
 				</div>
 
 				<div
@@ -373,7 +375,7 @@
 	.bc-data-table__header-cell{
 		font-size: .875rem;
 		font-weight: 600;
-		padding: 14px 12px;
+		padding: var(--bc-cell-padding-h);
 		cursor: pointer;
 		-webkit-touch-callout: none; /* iOS Safari */
 		-webkit-user-select: none; /* Safari */
@@ -385,7 +387,7 @@
 	}
 
 	.bc-data-table__cell{
-		padding: var(--bc-cell-padding, 22px 24px);
+		padding: var(--bc-cell-padding-b);
 		font-size: .875rem;
 		transition: all 0.3s;
 	}
@@ -449,21 +451,20 @@
 
 	.bc-data-table__empty{
 		padding: 64px 0;
+		text-align: center;
 	}
 
-	.bc-data-table__empty-circle{
-		width: 64px;
-		height: 64px;
-		border-radius: 50%;
-		background: #F3F4F6;
-		display: flex;
-		align-items: center;
-		justify-content: center;
+	.bc-data-table__empty img{
+		max-width: 96px;
+		max-height: 96px;
 	}
 
-	.bc-data-table__empty-icon{
-		width: 28px;
-		height: 28px;
-		color: #9CA3AF;
+	.bc-data-table__empty p{
+		color: var(--grey-950);
 	}
+
+	.bc-data-table__empty span{
+		color: var(--grey-500);
+	}
+
 </style>

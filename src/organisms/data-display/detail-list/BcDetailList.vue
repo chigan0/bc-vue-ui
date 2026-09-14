@@ -178,7 +178,7 @@
 
 	.bc-detail-list__save-btn {
 		padding: var(--bc-detail-btn-padding, 8px 20px);
-		background-color: var(--bc-detail-save-bg, var(--cl-brand-dark));
-		color: var(--bc-detail-save-color, var(--cl-white));
+		background-color: var(--bc-detail-save-bg, var(--color-primary-600));
+		color: var(--bc-detail-save-color, var(--color-white));
 	}
 </style>

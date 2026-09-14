@@ -27,12 +27,12 @@
 		:is-not-allowed="isNotAllowed"
 	>
 		<div class="bc-icon-btn__wrapper" :class="`pos-${props.iconPosition}`">
-			<span class="bc-icon">
+			<!-- Оба span'а — только при реальном контенте: пустой span всё равно
+			     съедает gap во flex-обёртке и сдвигает соседа от центра. -->
+			<span v-if="slots.icon" class="bc-icon">
 				<slot name="icon"></slot>
 			</span>
 
-			<!-- Только если реально есть текст — иначе пустой span всё равно съедает gap
-			     внутри flex-обёртки и сдвигает иконку от центра (icon-only кнопки). -->
 			<span v-if="slots.default" class="content">
 				<slot></slot>
 			</span>
@@ -45,6 +45,10 @@
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
+	}
+
+	.bc-icon-btn span{
+		line-height: 100%;
 	}
 
 	/* Основная обёртка — управляет позицией иконки */

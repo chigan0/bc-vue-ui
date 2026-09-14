@@ -7,6 +7,10 @@
 		BcAlertItemEmits
 	} from './types/BcAlert.types';
 	import { t } from '../../../core/i18n';
+	import successIcon from '../../../assets/img/icon/success-alert__icon.svg';
+	import errorIcon from '../../../assets/img/icon/error-alert__icon.svg';
+	import warningIcon from '../../../assets/img/icon/warn-alert__icon.svg';
+	import infoIcon from '../../../assets/img/icon/info-alert__icon.svg';
 
 	// ==============================================================================
 	//							Props & Emit
@@ -27,10 +31,10 @@
 	const paused = ref(false);
 
 	const iconMap: Record<AlertTypeU, string> = {
-		[AlertType.SUCCESS]: 	'✓',
-		[AlertType.ERROR]: 		'✕',
-		[AlertType.WARNING]: 	'!',
-		[AlertType.INFO]: 		'i',
+		[AlertType.SUCCESS]: 	successIcon,
+		[AlertType.ERROR]: 		errorIcon,
+		[AlertType.WARNING]: 	warningIcon,
+		[AlertType.INFO]: 		infoIcon,
 	};
 
 	// ==============================================================================
@@ -84,10 +88,10 @@
 		@mouseleave="resumeTimer"
 	>
 		<div class="bc-alert-item__icon">
-			<span>{{ icon }}</span>
+			<img :src="icon" alt="" class="bc-alert-item__icon-img" />
 		</div>
 
-		<div class="bc-alert-item__content flex-col gap-6">
+		<div class="bc-alert-item__content flex-col gap-8">
 			<h4 class="bc-alert-item__message">{{ alert.message }}</h4>
 			<span v-if="alert.subMessage">{{ alert.subMessage }}</span>
 		</div>
@@ -129,26 +133,41 @@
 		position: relative;
 		display: flex;
 		align-items: center;
-		gap: var(--bc-alert-gap, 12px);
+		gap: var(--bc-alert-gap, 16px);
 		padding: var(--bc-alert-padding, 16px);
 		border-radius: var(--bc-alert-radius, 16px);
-		background: var(--bc-alert-bg, var(--cl-white));
+		background-color: var(--bc-alert-bg, var(--color-white));
 		box-shadow: var(--bc-alert-shadow, 0 4px 24px rgba(0, 0, 0, 0.1));
 		overflow: hidden;
 		min-width: var(--bc-alert-min-width, 320px);
 		max-width: var(--bc-alert-max-width, 420px);
 		min-height: var(--bc-alert-min-height, 72px);
-		border-left: var(--bc-alert-border-width, 4px) solid var(--_accent);
+		align-items: flex-start;
+		/* border-left: var(--bc-alert-border-width, 4px) solid var(--_accent); */
 	}
 
 	/* =============================================
 					Type Variants
 	=============================================== */
 
-	.bc-alert-item--success { --_accent: var(--bc-alert-accent-success, #22c55e); }
-	.bc-alert-item--error   { --_accent: var(--bc-alert-accent-error,   #ef4444); }
-	.bc-alert-item--warning { --_accent: var(--bc-alert-accent-warning, #f59e0b); }
-	.bc-alert-item--info    { --_accent: var(--bc-alert-accent-info,    #3b82f6); }
+	.bc-alert-item--success { 
+		--_accent: var(--bc-alert-accent-success, #22c55e);
+		--bc-alert-bg: var(--success-50);
+		/* --success-50 */
+	}
+	.bc-alert-item--error   { 
+		--bc-alert-bg: var(--danger-50);
+		--_accent: var(--bc-alert-accent-error,   #ef4444); 
+	}
+
+	.bc-alert-item--warning { 
+		--bc-alert-bg: var(--warning-50);
+		--_accent: var(--bc-alert-accent-warning, #f59e0b); 
+	}
+	.bc-alert-item--info    { 
+		--bc-alert-bg: var(--color-white);
+		--_accent: var(--bc-alert-accent-info,    #3b82f6); 
+	}
 
 	/* =============================================
 					Icon
@@ -156,20 +175,22 @@
 
 	.bc-alert-item__icon {
 		flex-shrink: 0;
-		width: var(--bc-alert-icon-size, 28px);
-		height: var(--bc-alert-icon-size, 28px);
-		border-radius: 50%;
+		width: 32px;
+		height: 32px;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-weight: 700;
-		font-size: var(--bc-alert-icon-font-size, 14px);
-		color: var(--_accent);
-		background: currentColor;
 	}
 
-	.bc-alert-item__icon span {
-		color: var(--bc-alert-icon-glyph-color, var(--cl-white));
+	/* Готовые SVG (success/error/warning/info) уже цветные сами по себе — фон-кружок
+	   и текстовый глиф больше не нужны. Размер строго 32×32 у всех, даже у error-иконки
+	   (её исходный viewBox не квадратный — 26×23) — object-fit: contain не искажает пропорции. */
+	.bc-alert-item__icon-img {
+		width: 32px;
+		height: 32px;
+		object-fit: contain;
+		display: block;
+		padding: 4px;
 	}
 
 	/* =============================================
@@ -203,10 +224,11 @@
 		border: none;
 		cursor: pointer;
 		font-size: var(--bc-alert-close-size, 14px);
-		color: var(--bc-alert-close-color, #9ca3af);
+		color: var(--bc-alert-close-color, var(--grey-600));
 		padding: 4px;
 		line-height: 1;
 		transition: color 0.15s ease;
+		font-weight: 600;
 	}
 
 	.bc-alert-item__close:hover {

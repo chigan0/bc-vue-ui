@@ -7,8 +7,14 @@ export interface BcTextareaProps {
 	maxLen?: number;
 	rows?: number;
 	readonly?: boolean;
+	/** Настоящий нативный disabled (в отличие от readonly — не фокусируется, не попадает в форму). */
+	disabled?: boolean;
 	isNotAllowed?: boolean;
 	externalErrorMessage?: string | null;
+	/** Текст в футере рядом со счётчиком символов. Перебивается слотом #description. */
+	description?: string | null;
+	/** Кнопка-крестик "стереть всё" в правом верхнем углу поля. */
+	clearable?: boolean;
 }
 
 export interface BcTextareaEmits {

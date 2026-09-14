@@ -7,4 +7,5 @@ export * from "./useI18nList";
 export * from "./useFieldError";
 export * from "./useActiveDescendant";
 export * from "./createKeyMap";
+export * from "./useCollapseAnimation";
 export * from "./types";

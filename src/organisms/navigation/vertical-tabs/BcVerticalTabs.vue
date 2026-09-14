@@ -125,18 +125,27 @@
 		margin-top: 4px;
 	}
 
+	/* Групповой шеврон (поворот при раскрытии) — рисует BcChevron, у него свой
+	   класс (bc-tab__group-chevron), НЕ .bc-tab__chevron: transition — шорткаст,
+	   не мёржится между правилами из разных мест, а полностью замещается —
+	   если сюда добавить transition: opacity, он вытеснит transition: transform
+	   из атома (или наоборот, в зависимости от порядка сборки CSS), и разворот
+	   станет мгновенным вместо анимированного. Поэтому transform-transition
+	   держим только в самом атоме, а здесь — не более чем цвет. */
+	:deep(.bc-tab__group-chevron) {
+		flex-shrink: 0;
+		color: #6B7280;
+	}
+
+	/* Листовой шеврон (chevron-right, активный таб) — обычная иконка без атома,
+	   fade целиком на этом transition, конфликтовать не с чем. */
 	:deep(.bc-tab__chevron) {
 		flex-shrink: 0;
 		color: #6B7280;
-		transition: opacity 0.15s ease, transform 0.2s ease;
+		transition: opacity 0.15s ease;
 	}
 
 	:deep(.bc-tab__chevron--visible) {
 		opacity: 1;
-	}
-
-	:deep(.bc-tab__chevron--collapsed) {
-		opacity: 1;
-		transform: rotate(-90deg);
 	}
 </style>

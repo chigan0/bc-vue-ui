@@ -2,6 +2,8 @@
 	import { ChevronRightIcon, ChevronDownIcon } from '@heroicons/vue/24/outline';
 	import { BcBtn } from '../../../atoms/action/button';
 	import { BcIcon } from '../../../atoms/data-display/icon';
+	import { BcChevron } from '../../../atoms/data-display/chevron';
+	import { useCollapseAnimation } from '../../../lib/composables/useCollapseAnimation';
 	import type { VerticalTabItem } from './types';
 
 	defineProps<{
@@ -16,6 +18,9 @@
 	}>();
 
 	const slots = defineSlots<Record<string, (props: { item: VerticalTabItem }) => unknown>>();
+
+	// Раскрытие/схлопывание группы — та же плавная высота, что у BcLabelList и BcAccordion.
+	const { onEnter, onAfterEnter, onLeave, onAfterLeave } = useCollapseAnimation();
 </script>
 
 <template>
@@ -36,29 +41,38 @@
 					</bc-icon>
 					<span v-else class="bc-tab__btn-icon flex-1">{{ item.label }}</span>
 
-					<chevron-down-icon
-						class="icon size-16 bc-tab__chevron"
-						:class="{ 'bc-tab__chevron--collapsed': !expanded.has(item.key) }"
+					<bc-chevron
+						:icon="ChevronDownIcon"
+						:deg="-90"
+						:rotated="!expanded.has(item.key)"
+						class="icon size-16 bc-tab__group-chevron"
 					/>
 				</button>
 
-				<div v-if="expanded.has(item.key)" class="bc-tab__children">
-					<BcTabsNav
-						v-if="item.children.length"
-						:items="item.children"
-						:active-tab="activeTab"
-						:expanded="expanded"
-						@select="$emit('select', $event)"
-						@toggle="$emit('toggle', $event)"
-					>
-						<template v-for="(_, name) in slots" #[name]="slotData">
-							<slot :name="name" v-bind="slotData ?? {}" />
-						</template>
-					</BcTabsNav>
-					<span v-else class="bc-tab__empty">
-						{{ item.emptyLabel ?? 'Нет элементов' }}
-					</span>
-				</div>
+				<Transition
+					@enter="onEnter"
+					@after-enter="onAfterEnter"
+					@leave="onLeave"
+					@after-leave="onAfterLeave"
+				>
+					<div v-if="expanded.has(item.key)" class="bc-tab__children">
+						<BcTabsNav
+							v-if="item.children.length"
+							:items="item.children"
+							:active-tab="activeTab"
+							:expanded="expanded"
+							@select="$emit('select', $event)"
+							@toggle="$emit('toggle', $event)"
+						>
+							<template v-for="(_, name) in slots" #[name]="slotData">
+								<slot :name="name" v-bind="slotData ?? {}" />
+							</template>
+						</BcTabsNav>
+						<span v-else class="bc-tab__empty">
+							{{ item.emptyLabel ?? 'Нет элементов' }}
+						</span>
+					</div>
+				</Transition>
 			</template>
 
 			<!-- Лист — выбираемый таб -->

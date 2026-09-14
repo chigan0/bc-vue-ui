@@ -77,7 +77,7 @@
 	}
 
 	.bc-toggle-wrapper:focus-visible {
-		outline: var(--bc-toggle-focus-outline, 2px solid var(--cl-primary));
+		outline: var(--bc-toggle-focus-outline, 2px solid var(--color-primary-600));
 		outline-offset: 3px;
 		border-radius: 4px;
 	}
@@ -87,13 +87,13 @@
 		width: var(--bc-toggle-width, 45px);
 		height: var(--bc-toggle-height, 24px);
 		border-radius: var(--bc-toggle-radius, 999px);
-		background: var(--bc-toggle-bg-off, var(--gray-600));
+		background: var(--bc-toggle-bg-off, var(--grey-400));
 		transition: background 0.25s ease;
 		flex-shrink: 0;
 	}
 
 	.bc-toggle.is-on {
-		background: var(--bc-toggle-bg-on, var(--cl-brand-dark));
+		background: var(--bc-toggle-bg-on, var(--color-primary-600));
 	}
 
 	.bc-toggle__thumb {
@@ -105,7 +105,7 @@
 		width: calc(var(--bc-toggle-height, 24px) * 0.83);
 		height: calc(var(--bc-toggle-height, 24px) * 0.83);
 		border-radius: 50%;
-		background: var(--bc-toggle-thumb-color, var(--cl-white));
+		background: var(--bc-toggle-thumb-color, var(--color-white));
 		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
 		transition: transform 0.25s cubic-bezier(0.4, 0.0, 0.2, 1);
 	}

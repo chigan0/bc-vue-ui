@@ -1,6 +1,6 @@
 <template>
-	<div>
-		<fieldset ref="fieldsetRef" class="bc-input__box" :class="{ 'is-floated': props.floatingLabel && isLabelFloated, 'has-error': !!finalErrorMessage, 'is-readonly': props.readonly }">
+	<div class="bc-input">
+		<fieldset ref="fieldsetRef" class="bc-input__box" :class="{ 'is-floated': props.floatingLabel && isLabelFloated, 'has-error': !!finalErrorMessage, 'is-readonly': props.readonly, 'has-icon-left': slots.icon && props.iconPosition === 'left', 'has-icon-right': slots.icon && props.iconPosition === 'right' }">
 			<template v-if="props.floatingLabel">
 				<legend v-if="placeholderText" class="bc-input__legend">
 					{{ placeholderText }}
@@ -261,8 +261,15 @@
 
 <style scoped>
 	.bc-input__box {
+
 		--bc-icon-w: 20px;
 
+		width: var(--bc-input-box-width, auto);
+		/* grid + min-inline-size:0 — иначе блочный <fieldset> ужимает контент-бокс
+		   по max-content, и <input width:100%> не тянется на всю ширину рамки
+		   (особенно заметно с .is-floated, когда разворачивается <legend>). */
+		display: grid;
+		min-inline-size: 0;
 		position: relative;
 		margin: 0;
 		padding: 0;
@@ -272,7 +279,13 @@
 	}
 
 	.bc-input__box.has-error {
-		border-color: var(--cl-error);
+		border-color: var(--color-error);
+	}
+
+	/* Специфичность 0,3,0 — перебивает и .bc-input__label, и .bc-input__label.is-floated
+	   (0,2,0 обе), так что ошибка красит лейбл в обоих состояниях, не только в покое. */
+	.bc-input__box.has-error .bc-input__label {
+		color: var(--color-error);
 	}
 
 	.bc-input__legend {
@@ -304,20 +317,28 @@
 	}
 
 	.bc-input__required {
-		color: var(--cl-error, #ef4444);
+		color: var(--color-error, #ef4444);
 		margin-left: 2px;
 	}
 
 	.bc-input__label.is-floated {
 		top: 0;
 		font-size: var(--bc-placeholder-font-size-floated, .75rem);
-		color: var(--bc-placeholder-color-floated, var(--gray-750));
+		color: var(--bc-placeholder-color-floated, var(--grey-750));
 		padding: 0 4px;
 		left: var(--bc-placeholder-floated-left, 0.625rem);
 	}
 
+	/* Лейбл в покое — абсолютный <span>, а не нативный placeholder, поэтому padding
+	   инпута под иконку на него не влияет. Сдвигаем тем же расчётом.
+	   :not(.is-floated) — во всплывшем состоянии лейбл идёт к насечке легенды
+	   (там icon-сдвига нет), пусть отрабатывает .bc-input__label.is-floated. */
+	.bc-input__box.has-icon-left .bc-input__label:not(.is-floated) {
+		left: calc(var(--bc-icon-gap, 6px) + var(--bc-icon-w, 20px) + var(--bc-icon-l-gap, 12px));
+	}
+
 	.bc-input {
-		width: 100%;
+		width: var(--bc-input-width, auto);
 		font-weight: var(--bc-input-font-weight, 400);
 		background-color: var(--bc-input-bg, transparent);
 		font-size: var(--bc-input-font-size, 1rem);
@@ -326,12 +347,13 @@
 		border-radius: var(--bc-input-border-radius, 12px);
 		outline: none;
 		transition: unset;
+		color: var(--grey-950);
 	}
 
 	/* --- Стили состояний --- */
 
 	.bc-input-error {
-		color: var(--cl-error);
+		color: var(--color-error);
 	}
 
 	.bc-msg-error {
@@ -341,7 +363,7 @@
 	.bc-msg-error p {
 		margin-left: 5px;
 		margin-top: 5px;
-		color: var(--cl-error);
+		color: var(--color-error);
 		font-size: var(--bc-input-error-font-size, 0.875rem);
 	}
 
@@ -363,7 +385,8 @@
 		color: var(--bc-input-icon-color, #9CA3AF);
 		pointer-events: none;
 		--bc-icon-w: unset;
-		--bc-icon-h: unset; 
+		--bc-icon-h: unset;
+		display: flex;
 		/* width: var(--bc-icon-w, 20px);
 		height: var(--bc-icon-h, 20px) */
 	}
@@ -376,20 +399,20 @@
 	.bc-input__icon--right { right: var(--bc-icon-r-gap, 12px) }
 
 	/* calc(var(--bc-icon-l-gap, 12px) */
-	.bc-input--icon-left  { 
-		padding-left: calc( 
-			var(--bc-icon-gap, 6px) + 
-			var(--bc-icon-w) + 
+	.bc-input--icon-left  {
+		padding-left: calc(
+			var(--bc-icon-gap, 6px) +
+			var(--bc-icon-w, 20px) +
 			var(--bc-icon-l-gap, 12px)
-		); 
+		);
 	}
 	/* calc(var(--bc-icon-r-gap, 12px) */
-	.bc-input--icon-right { 
-		padding-right: calc( 
-			var(--bc-icon-gap, 6px) + 
-			var(--bc-icon-w) + 
+	.bc-input--icon-right {
+		padding-right: calc(
+			var(--bc-icon-gap, 6px) +
+			var(--bc-icon-w, 20px) +
 			var(--bc-icon-r-gap, 12px)
-		); 
+		);
 	}
 
 	/* --- Actions (clearable / #actions слот) --- */
@@ -421,7 +444,7 @@
 		transition: color .15s ease;
 	}
 
-	.bc-input__clear:hover { color: var(--bc-input-clear-hover-color, var(--gray-500)); }
+	.bc-input__clear:hover { color: var(--bc-input-clear-hover-color, var(--grey-500)); }
 
 	.bc-input__clear .icon {
 		width: 16px;

@@ -46,10 +46,10 @@
 
 <style scoped>
 	.btn-not-allowed {
-		background-color: var(--bc-not-allow-bg, var(--cl-disabled)) !important;
+		background-color: var(--bc-not-allow-bg, var(--color-disabled)) !important;
 		cursor: var(--bc-not-allow-cursor, not-allowed) !important;
-		border-color: var(--bc-not-allow-br-cl, var(--cl-disabled)) !important;
-		color: var(--bc-not-allow-cl, var(--cl-white)) !important;
+		border-color: var(--bc-not-allow-br-cl, var(--color-disabled)) !important;
+		color: var(--bc-not-allow-cl, var(--color-white)) !important;
 	}
 
 	.btn-loading {

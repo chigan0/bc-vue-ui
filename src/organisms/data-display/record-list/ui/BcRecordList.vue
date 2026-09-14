@@ -165,10 +165,10 @@
 
 	.rlw__card {
 		position: relative;
-		border: 1px solid var(--gray-50, #E5E7EB);
+		border: 1px solid var(--grey-50, #E5E7EB);
 		border-radius: 10px;
 		padding: 10px 14px;
-		background: var(--cl-white);
+		background: var(--color-white);
 		transition: border-color .15s, box-shadow .15s;
 	}
 

@@ -4,15 +4,16 @@ import { t } from '../../../core/i18n';
 import { useFieldError } from '../../../lib/composables/useFieldError';
 import { useActiveDescendant } from '../../../lib/composables/useActiveDescendant';
 import { createKeyMap } from '../../../lib/composables/createKeyMap';
+import { getCharacterWidth } from '../../../lib/helpers';
 
 export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>) {
 	// ==============================================================
 	// 					Refs & Reactive State
 	// ==============================================================
-	const dropDownRef      = ref<HTMLElement | null>(null);
-	const dropDownPanelRef = ref<HTMLElement | null>(null);
-	const isOpen           = ref<boolean>(props.defaultState ?? false);
-	const searchQuery      = ref<string>('');
+	const dropDownRef      	   = ref<HTMLElement | null>(null);
+	const dropDownPanelRef 	   = ref<HTMLElement | null>(null);
+	const isOpen           	   = ref<boolean>(props.defaultState ?? false);
+	const searchQuery      	   = ref<string>('');
 
 	// ==============================================================
 	// 					Computed
@@ -47,7 +48,6 @@ export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>
 	// 					Resolvers
 	// ==============================================================
 	const getOptionKey = (option: T): OptionKey => (option as Option)[props.keyAttr ?? "key"];
-
 	const getOptionPlaceholder = (option: T): string => {
 		const raw = (option as Option)[props.placeholderAttr ?? "placeholder"];
 		return raw != null ? String(raw) : "";
@@ -219,6 +219,26 @@ export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>
 		}
 	};
 
+
+	// Auto-ширина по самому длинному лейблу — только если консьюмер не задал
+	// --bc-dropdown-min-w сам (дефолт в CSS — "auto"); явное значение не перезатираем.
+	const applyAutoMinWidth = () => {
+		if (!dropDownRef.value || !props.options) return;
+
+		const style = window.getComputedStyle(dropDownRef.value);
+		const minW = style.getPropertyValue('--bc-dropdown-min-w').trim();
+		if (minW !== "auto") return;
+
+		const _options: Array<string> = filteredOptions.value.map((el) => getOptionPlaceholder(el));
+
+		if (props.resetEl)
+			_options.push(t('bc.dropdown.notSelected'));
+
+		const { maxW } = getCharacterWidth(style, _options);
+
+		dropDownRef.value.style.minWidth = `calc(${maxW}px + ${(maxW / 100 ) * 50}px)`;
+	};
+
 	// ==============================================================
 	// 					Lifecycle
 	// ==============================================================
@@ -227,6 +247,8 @@ export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>
 	});
 
 	onMounted(() => {
+		applyAutoMinWidth();
+
 		document.addEventListener("click",   handleClickOutside);
 		document.addEventListener("keydown", pressedEsc);
 	});

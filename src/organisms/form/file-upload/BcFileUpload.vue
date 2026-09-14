@@ -133,7 +133,7 @@
 			<transition name="fade">
 				<div v-if="hasFiles && props.showFileList" class="bc-file-upload__summary flex align-center gap-8">
 					<span class="bc-file-upload__badge">{{ filesCount }}</span>
-					<span class="font-0d875" style="color: var(--gray-600)">
+					<span class="font-0d875" style="color: var(--grey-600)">
 						{{ t('bc.fileUpload.fileCount', filesCount) }}
 						&middot; {{ formatFileSize(totalSize) }}
 					</span>
@@ -189,7 +189,7 @@
 	}
 
 	.bc-file-upload__label.is-dragover .bc-file-upload__border rect {
-		stroke: var(--cl-primary, var(--cl-primary));
+		stroke: var(--color-primary-600, var(--color-primary-600));
 	}
 
 	.bc-file-upload__border {
@@ -209,7 +209,7 @@
 	}
 
 	.bc-file-upload__df-help-block span{
-		color: var(--bc-file-upload-sub-color, var(--gray-600));
+		color: var(--bc-file-upload-sub-color, var(--grey-600));
 	}
 
 	.bc-file-upload__illustration{
@@ -224,7 +224,7 @@
 	}
 
 	.df-help-block-txt span{
-		color: var(--bc-file-upload-link-color, var(--cl-primary-accent));
+		color: var(--bc-file-upload-link-color, var(--color-primary-400));
 		text-decoration: underline;
 	}
 
@@ -239,7 +239,7 @@
 		min-width: 24px;
 		height: 24px;
 		border-radius: 12px;
-		background-color: var(--cl-primary, var(--cl-primary));
+		background-color: var(--color-primary-600, var(--color-primary-600));
 		color: #fff;
 		font-size: 0.75rem;
 		font-weight: 600;

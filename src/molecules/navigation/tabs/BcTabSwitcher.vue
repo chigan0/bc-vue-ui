@@ -86,7 +86,7 @@
 		justify-content: center;
 		align-items: center;
 		padding: var(--bc-tab-switcher-nav-padding, 8px 16px);
-		color: var(--bc-tab-switcher-color, var(--gray-500));
+		color: var(--bc-tab-switcher-color, var(--grey-500));
 		cursor: pointer;
 		font-weight: var(--bc-tab-switcher-font-weight, 500);
 		font-size: var(--bc-tab-switcher-font-size, 0.875rem);
@@ -100,7 +100,7 @@
 	}
 
 	.bc-tab-switcher__nav-item.active {
-		background-color: var(--bc-tab-switcher-active-bg, var(--cl-white));
+		background-color: var(--bc-tab-switcher-active-bg, var(--color-white));
 		color: var(--bc-tab-switcher-active-color, #111827);
 		box-shadow: var(--bc-tab-switcher-active-shadow, 0 1px 2px rgba(0, 0, 0, .06));
 	}

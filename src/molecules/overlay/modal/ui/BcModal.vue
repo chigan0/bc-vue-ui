@@ -107,6 +107,10 @@
 </template>
 
 <style scoped>
+	.modal{
+		--bc-modal-padding: 16px 32px;
+	}
+
 	.modal-overlay {
 		position: fixed;
 		inset: 0;
@@ -124,7 +128,7 @@
 	.modal-head {
 		/* padding: 6px 0; */
 		position: relative;
-		padding: 16px 24px;
+		padding: var(--bc-modal-padding);
 
 	}
 
@@ -185,7 +189,7 @@
 
 	.bc-modal-body {
 		overflow-y: hidden;
-		padding: 16px 24px;
+		padding: var(--bc-modal-padding);
 	}
 
 	.modal-body__container{
@@ -194,7 +198,7 @@
 	}
 
 	.bc-modal-footer {
-		padding: 16px 24px;
+		padding: var(--bc-modal-padding);
 		/* position: absolute;
 		bottom: 0; */
 		width: 100%;
@@ -227,7 +231,7 @@
 
 	.bc-confirm-subtitle {
 		margin: 0;
-		color: var(--gray-500-1);
+		color: var(--grey-500-1);
 		font-size: 14px;
 		line-height: 1.5;
 		font-weight: 600;
@@ -253,7 +257,7 @@
 	.bc-confirm-btn:hover { opacity: 0.85; }
 
 	.bc-confirm-btn--close {
-		background: var(--cl-danger);;
+		background: var(--color-danger);
 		color: #fff;
 	}
 

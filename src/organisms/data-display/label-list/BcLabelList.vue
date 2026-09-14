@@ -4,8 +4,9 @@
 	import { BcCopyWrapper } from '../../../atoms/feedback/copy';
 	import { BcTooltip, type BcTooltipProps } from '../../../atoms/feedback/tooltip';
 	import { Skeleton } from '../../../atoms/feedback/skeleton';
+	import { BcChevron } from '../../../atoms/data-display/chevron';
 	import { useLocalStorage } from '../../../lib/composables/useLocalStorage';
-	import { useCollapseAnimation } from './lib/useCollapseAnimation';
+	import { useCollapseAnimation } from '../../../lib/composables/useCollapseAnimation';
 	import type { LabelListField } from './types';
 
 	const props = withDefaults(defineProps<{
@@ -114,9 +115,11 @@
 						type="button"
 						@click="toggle(field.label)"
 					>
-						<chevron-down-icon
+						<bc-chevron
+							:icon="ChevronDownIcon"
+							:deg="-90"
+							:rotated="collapsed.has(field.label)"
 							class="icon size-16 bc-ll__chevron"
-							:class="{ 'bc-ll__chevron--collapsed': collapsed.has(field.label) }"
 						/>
 					</button>
 				</div>
@@ -157,7 +160,7 @@
 
 
 	.bc-ll__item--has-children > .bc-ll__row {
-		background-color: var(--cl-neutral-bg);
+		background-color: var(--grey-100);
 		padding: 6px 10px;
 		border-radius: 6px;
 	}
@@ -171,7 +174,7 @@
 		border-radius: 0 6px 6px 0;
 	}
 
-	.bc-ll__label {
+	.bc-ll__label { 
 		width: var(--bc-ll-label-width, 30%);
 		flex-shrink: 0;
 		color: var(--bc-ll-label-color, #4B5563);
@@ -215,14 +218,6 @@
 		color: #111827;
 	}
 
-	.bc-ll__chevron {
-		transition: transform 0.2s ease;
-	}
-
-	.bc-ll__chevron--collapsed {
-		transform: rotate(-90deg);
-	}
-
 	.bc-ll__bool {
 		width: 24px;
 		height: 24px;
@@ -252,10 +247,10 @@
 	}
 
 	.bc-ll__link {
-		color: #2563EB;
+		color: var(--color-primary-600);
 		font-weight: 700;
 		text-decoration: none;
-		border-bottom: 1px dashed #2563EB;
+		border-bottom: 1px dashed var(--color-primary-600);;
 		line-height: 130%;
 	}
 

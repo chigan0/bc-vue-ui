@@ -97,7 +97,7 @@
 
 <style scoped>
 	.bc-modal-list__head > p {
-		color: var(--gray-500);
+		color: var(--grey-500);
 	}
 
 	.bc-modal-list__empty{
@@ -113,15 +113,15 @@
 	}
 
 	.bc-modal-list__item{
-		border: 1px solid var(--gray-100);
+		border: 1px solid var(--grey-100);
 		border-radius: 12px;
 		padding: 16px 12px;
 		transition: border-color .15s ease, background-color .15s ease;
 	}
 
 	.bc-modal-list__item:hover{
-		border-color: var(--gray-200);
-		background-color: var(--gray-25);
+		border-color: var(--grey-200);
+		background-color: var(--grey-25);
 	}
 
 	.bc-modal-list__item--disabled{
@@ -129,7 +129,7 @@
 	}
 
 	.bc-modal-list__item--disabled:hover{
-		border-color: var(--gray-100);
+		border-color: var(--grey-100);
 		background-color: transparent;
 	}
 
@@ -137,12 +137,12 @@
 		flex-shrink: 0;
 		font-size: .75rem;
 		font-weight: 700;
-		color: var(--gray-500);
+		color: var(--grey-500);
 	}
 
 	.bc-modal-list__icon{
 		flex-shrink: 0;
-		color: var(--cl-brand-2, var(--gray-500));
+		color: var(--color-primary-500-2, var(--grey-500));
 	}
 
 	.bc-modal-list__item-head > h6{
@@ -154,13 +154,13 @@
 
 	.bc-modal-list__disabled-hint{
 		flex-shrink: 0;
-		color: var(--gray-500);
+		color: var(--grey-500);
 	}
 
 	.bc-modal-list__item > p{
 		font-size: .875rem;
 		line-height: 125%;
-		color: var(--gray-500);
+		color: var(--grey-500);
 	}
 
 	.item-go-to__btn{
@@ -170,14 +170,14 @@
 		padding: 0;
 		border-radius: 50%;
 		border: none;
-		background-color: var(--gray-100);
+		background-color: var(--grey-100);
 		color: #111827;
 		cursor: pointer;
 		transition: background-color .15s ease, color .15s ease;
 	}
 
 	.item-go-to__btn:hover{
-		background-color: var(--cl-brand-2, #676CC3);
+		background-color: var(--color-primary-500-2, #676CC3);
 		color: #fff;
 	}
 </style>

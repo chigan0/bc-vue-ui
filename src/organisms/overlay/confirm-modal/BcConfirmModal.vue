@@ -159,6 +159,6 @@
 	}
 
 	.bc-confirm__confirm--default {
-		background-color: var(--cl-brand-dark, #4F46E5);
+		background-color: var(--color-primary-600, #4F46E5);
 	}
 </style>

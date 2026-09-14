@@ -148,7 +148,7 @@
 		opacity: 0;
 		transition: opacity 0.15s ease;
 		background: var(--tooltip-bg, #111827);
-		color: var(--tooltip-color, var(--cl-white));
+		color: var(--tooltip-color, var(--color-white));
 		font-size: var(--tooltip-font-size, 0.75rem);
 		padding: var(--tooltip-padding, 6px 10px);
 		border-radius: var(--tooltip-radius, 6px);

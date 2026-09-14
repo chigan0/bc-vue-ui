@@ -70,7 +70,7 @@
 		border-radius: var(--bc-text-toggle-radius, 6px);
 		border: 1px solid var(--bc-text-toggle-border, #E5E7EB);
 		background: var(--bc-text-toggle-bg, #F9FAFB);
-		color: var(--bc-text-toggle-color, var(--gray-500));
+		color: var(--bc-text-toggle-color, var(--grey-500));
 		font-size: var(--bc-text-toggle-font, 0.7rem);
 		font-weight: 600;
 		line-height: 1;

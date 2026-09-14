@@ -156,8 +156,8 @@
 		position: relative;
 		height: var(--bc-file-list-tile-size, 148px);
 		border-radius: 14px;
-		border: 1px solid var(--gray-200, #E5E7EB);
-		background: var(--gray-50, #F9FAFB);
+		border: 1px solid var(--grey-200, #E5E7EB);
+		background: var(--grey-50, #F9FAFB);
 		overflow: hidden;
 		transition: box-shadow .15s ease, border-color .15s ease;
 	}
@@ -182,7 +182,7 @@
 
 	.bc-file-list__spinner {
 		border: 2px solid rgba(71, 105, 242, .25);
-		border-top-color: var(--cl-primary, var(--cl-primary));
+		border-top-color: var(--color-primary-600, var(--color-primary-600));
 		animation: bc-file-list-spin .6s linear infinite;
 	}
 
@@ -248,7 +248,7 @@
 	.bc-file-list__doc-icon {
 		width: var(--bc-file-list-doc-icon-size, 32px);
 		height: var(--bc-file-list-doc-icon-size, 32px);
-		color: var(--gray-400, #9CA3AF);
+		color: var(--grey-400, #9CA3AF);
 		flex-shrink: 0;
 	}
 
@@ -268,7 +268,7 @@
 
 	.bc-file-list__doc-size {
 		font-size: var(--bc-file-list-doc-size-size, 0.75rem);
-		color: var(--gray-500, var(--gray-500));
+		color: var(--grey-500, var(--grey-500));
 	}
 
 	/* Действия — одинаково для картинок и документов */
@@ -307,7 +307,7 @@
 	}
 
 	.bc-file-list__action--del:hover {
-		background: var(--cl-red, #EF4444);
+		background: var(--color-red, #EF4444);
 	}
 
 	.bc-file-list__preview-full {
