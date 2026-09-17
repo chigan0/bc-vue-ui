@@ -1,9 +1,15 @@
 <script lang="ts" setup>
+	import { computed } from 'vue';
 	import type { BaseButtonProps } from './common.type';
 
 	const props = withDefaults(defineProps<BaseButtonProps>(), {
 		type: 'button',
+		btnStyle: "fill"
 	});
+
+	const btnClassByStyle = computed<string>(() => {
+		return props.btnStyle == "fill" ? "btn-fill" : "btn-outline";
+	})
 
 	const handleClick = (event: MouseEvent): void => {
 		if (props.isNotAllowed || props.loading) {
@@ -15,12 +21,15 @@
  
 <template>
 	<button
+		class="btn"
 		:type="type"
-		:class="{
+		:class="[,
+			btnClassByStyle,
+		{	
 			'btn-not-allowed': isNotAllowed,
 			'btn-loading': loading,
 			'btn-loading--inline': loading && loadingMode === 'inline',
-		}"
+		}]"
 		:disabled="loading || isNotAllowed"
 		:aria-busy="loading || undefined"
 		:aria-disabled="isNotAllowed || undefined"

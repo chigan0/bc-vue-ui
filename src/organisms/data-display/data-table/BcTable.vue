@@ -167,11 +167,15 @@ d<script setup lang="ts" generic="T extends TableRow">
 		--bc-row-hover-transition: 		 	.25s;
 		--bc-cell-padding-h: 				16px 24px;
 		--bc-cell-padding-b:				22px 24px;
+
+		overflow-x: auto;
 	}	
 
 	.bc-table__data{
 		flex: 1 1;
 		display: flex;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-primary) #F9FAFB;
 	} 
 
 	.bc-table-container{

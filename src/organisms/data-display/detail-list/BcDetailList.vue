@@ -50,7 +50,7 @@
 
 				<bc-btn
 					v-if="hasEditable && !editing"
-					class="bc-detail-list__edit-btn"
+					class="btn btn-outline"
 					@click="startEdit"
 				>
 					{{ t('bc.detailList.edit') }}

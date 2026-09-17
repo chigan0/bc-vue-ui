@@ -1,5 +1,6 @@
 <template>
-	<div class="bc-input">
+	<!-- class="bc-input" -->
+	<div >
 		<fieldset ref="fieldsetRef" class="bc-input__box" :class="{ 'is-floated': props.floatingLabel && isLabelFloated, 'has-error': !!finalErrorMessage, 'is-readonly': props.readonly, 'has-icon-left': slots.icon && props.iconPosition === 'left', 'has-icon-right': slots.icon && props.iconPosition === 'right' }">
 			<template v-if="props.floatingLabel">
 				<legend v-if="placeholderText" class="bc-input__legend">

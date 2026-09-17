@@ -270,7 +270,7 @@
 
 	.bc-data-table{
 		overflow-x: auto;
-		border: var(--bc-data-table-border, 1px solid #E5E7EB);
+		/* border: var(--bc-data-table-border, 1px solid #E5E7EB); */
 		border-top: 0;
 		border-bottom: unset;
 	}

@@ -59,7 +59,7 @@
 <style scoped>
 	.bc-table-footer{
 		border-radius: 0 0 12px 12px;
-
+		border-top: 1px solid #E5E7EB;
 		--cl-1: #6B7280;
 	}
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-	import { ref, watch } from 'vue';
+	import { ref, watch, useSlots } from 'vue';
 	import { useAttrs } from 'vue';
 	import type { ModalSlots, ModalProps, ModalEmit } from '../model/Modal.type';
 	import { EModalVariant } from '../model/Modal.type';
@@ -10,7 +10,7 @@
 	defineOptions({ inheritAttrs: false });
 	const attrs = useAttrs();
 
-	defineSlots<ModalSlots>();
+	const slots = defineSlots<ModalSlots>();
 	const emit = defineEmits<ModalEmit>();
 	const props = defineProps<ModalProps>();
 
@@ -71,7 +71,7 @@
 					</div>
 
 					<div class="bc-modal-footer" ref="footerRef" v-if="$slots.footer">
-						<slot name="footer" />
+						<slot name="footer"></slot>
 					</div>
 				</div>
 			</div>

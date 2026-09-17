@@ -91,7 +91,7 @@
 		<template #footer>
 			<div class="bc-form-modal__footer">
 				<bc-btn
-					class="btn-primary btn-md flex-y-center gap-8"
+					class="btn btn-fill field-sm flex-y-center gap-8"
 					:loading="loading"
 					loading-mode="inline"
 					@click="onFooterSubmit"

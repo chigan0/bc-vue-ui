@@ -8,6 +8,7 @@ export interface IconBtnProps {
 }
 
 export interface BaseButtonProps {
+	btnStyle?: "fill" | "outline"
 	type?: "button" | "submit" | "reset";
 	isNotAllowed?: boolean;
 	loading?: boolean;

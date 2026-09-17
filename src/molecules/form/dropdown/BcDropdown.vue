@@ -223,7 +223,7 @@
 		cursor: pointer;
 		min-height: var(--dropdown-min-height, 40px);
 		height: var(--dropdown-height, auto);
-		color: var(--dropdown-item-color, var(--color-neutral));
+		color: var(--dropdown-item-color, var(--grey-950));
 		font-size: var(--dropdown-head-size, 1rem);
 
 
