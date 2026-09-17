@@ -8,7 +8,7 @@
 	});
 
 	const btnClassByStyle = computed<string>(() => {
-		return props.btnStyle == "fill" ? "btn-fill" : "btn-outline";
+		return props.btnStyle == null ? "" : (props.btnStyle == "fill" ? "btn-fill" : "btn-outline");
 	})
 
 	const handleClick = (event: MouseEvent): void => {
