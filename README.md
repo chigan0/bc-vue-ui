@@ -775,14 +775,16 @@ Tooltip, появляющийся при наведении. Позиция за
 **События:** `save(value, done, fail)` — родитель делает запрос и вызывает `done()` (успех → возврат к просмотру) или `fail(message?)` (ошибка → остаёмся в редактировании, `message` показывается как ошибка валидации). Кнопка-галочка показывает спиннер, пока не вызван `done`/`fail`.
 
 ### `BcLabelList`
-Список «лейбл — значение» с поддержкой вложенности, копирования, tooltip-подсказок и boolean-индикаторов. Подходит для страниц детального просмотра.
+Список «лейбл — значение» с поддержкой вложенности (со сворачиванием), копирования, ссылок, tooltip-подсказок и boolean-индикаторов. Подходит для страниц детального просмотра. Чистое отображение, без режима редактирования (для этого — `BcDetailList`).
 
 ```vue
 <BcLabelList
   :fields="[
     { label: 'ИИН', value: org.iin, copy: true },
-    { label: 'Активен', value: org.isActive },
-    { label: 'Email', value: org.email, info: 'Используется для уведомлений' },
+    { label: 'Активен', value: org.isActive },                                         <!-- boolean → кружок ✓/✕, не текст -->
+    { label: 'Email', value: org.email, info: 'Используется для уведомлений' },         <!-- tooltip-иконка у значения -->
+    { label: 'Сайт', value: 'example.com', link: 'https://example.com', blank: true },  <!-- значение как ссылка «в кавычках» -->
+    { label: 'Токен', value: org.token, copy: true, hideValue: true },                  <!-- копируется, но не отображается («Скопировать») -->
     { label: 'Адрес', value: null },   <!-- покажет «Не указано» -->
     {
       label: 'Контакты',
@@ -793,6 +795,7 @@ Tooltip, появляющийся при наведении. Позиция за
     },
   ]"
   :val-pending="loading"
+  storage-key="org-detail"
 />
 ```
 
@@ -801,17 +804,34 @@ Tooltip, появляющийся при наведении. Позиция за
 | `fields` | `LabelListField[]` | — | Список полей |
 | `valPending` | `boolean` | `false` | Скелетон на значения |
 | `labelPending` | `boolean` | `false` | Скелетон на лейблы |
+| `storageKey` | `string` | `'default'` | Неймспейс localStorage-ключа состояния свёрнутости групп (`bc-ll:<storageKey>:<label>`) — задавать, если на странице несколько независимых `BcLabelList` |
 
 **Тип `LabelListField`:**
 
 ```ts
 interface LabelListField {
   label: string;
-  value?: unknown;        // string, number, boolean, null/undefined → «Не указано»
-  copy?: boolean;         // кнопка копирования (BcCopyWrapper)
-  info?: string;          // tooltip-подсказка рядом с лейблом (BcTooltip)
-  children?: LabelListField[];  // вложенная группа со смещением
+  value?: unknown;               // string, number, boolean, null/undefined → «Не указано»
+  copy?: boolean;                // кнопка копирования (BcCopyWrapper)
+  info?: string;                 // tooltip-подсказка рядом со значением (BcTooltip)
+  children?: LabelListField[];   // вложенная группа — рекурсивный BcLabelList со сворачиванием
+  key?: string;                  // включает кастомные слоты #label-<key> / #value-<key> для этого поля
+  link?: string;                 // значение рендерится как ссылка на этот URL
+  blank?: boolean;               // ссылка открывается в новой вкладке (target="_blank")
+  hideValue?: boolean;           // значение не отображается текстом (для секретов/токенов вместе с copy — копируется, но не светится на экране)
 }
+```
+
+**Вложенность и сворачивание.** `children` рендерит рекурсивный `BcLabelList` внутри группы, с отступом и левой границей, шеврон-тоглом и анимацией высоты. По умолчанию группы свёрнуты; состояние **персистится в localStorage** (переживает перезагрузку страницы) под ключом `bc-ll:<storageKey>:<label>` — отсюда важность `storageKey`, если на странице несколько списков.
+
+**Кастомный рендер конкретного поля.** Если у поля задан `key`, его можно переопределить слотами `#label-<key>` и `#value-<key>` (оба получают `{ field }`), не трогая остальные поля. Слоты автоматически прокидываются во все вложенные `children` — переопределить можно поле на любом уровне вложенности из корневого `BcLabelList`:
+
+```vue
+<BcLabelList :fields="fields" storage-key="org-detail">
+  <template #value-status="{ field }">
+    <Sticker :theme="statusTheme(field.value)">{{ field.value }}</Sticker>
+  </template>
+</BcLabelList>
 ```
 
 **CSS-переменные:**
@@ -823,7 +843,9 @@ interface LabelListField {
   --bc-ll-label-width: 30%;    /* ширина колонки лейблов */
   --bc-ll-label-color: #4B5563;
   --bc-ll-val-color: #4c4d4f;
+  --bc-ll-val-align: flex-end; /* выравнивание значения */
   --bc-ll-empty-color: #9CA3AF;
+  --bc-ll-children-ml: 15%;    /* отступ вложенной группы слева */
 }
 ```
 
@@ -887,6 +909,32 @@ interface LabelListField {
 ```
 
 **Expose:** `validate()`, `reset()`
+
+**Кастомное поле через слот `field-<key>`** — когда встроенных типов (input/select/multiselect/checkbox/file) не хватает (маска, кастомная разметка и т.п.):
+
+```vue
+<BcFormCreate v-model="formData" :schema="schema">
+  <template #field-phone="{ value, update, error, field, setRef }">
+    <BcInput
+      :ref="setRef"
+      :model-value="value"
+      :mask="phoneKzMask"
+      :placeholder="field.placeholder ?? field.label"
+      :external-error-message="error"
+      @update:model-value="update"
+    />
+  </template>
+</BcFormCreate>
+```
+
+Слот отдаёт `{ field, value, update, error, setRef }` — все четыре нужно прокинуть, иначе поле выпадает из формы:
+- `:ref="setRef"` — регистрирует инстанс в `fieldRefs`; без этого `validate()` формы поле просто не найдёт и пропустит (сработает только базовая проверка на `required`-пустоту, любая своя валидация компонента — маска, `email` и т.п. — учитываться не будет, даже если сам инпут визуально красный).
+- `:model-value="value"` / `@update:model-value="update"` — двусторонняя связь с `modelValue` схемы.
+- `:external-error-message="error"` — подхватывает ошибку `requiredOr`-группы, если поле в такой участвует.
+
+Компонент внутри слота обязан сам уметь валидироваться — иметь `validate()` или `isValid()` в `defineExpose` (как `BcInput`/`BcDropdown`/`BcMultiSelect`). Самописный `<input>` без этого зарегистрируется как `ref`, но его состояние `validate()` формы игнорирует.
+
+Слот же `field-<key>` в `BcFormModal` — проброшен насквозь 1-в-1, работает точно так же.
 
 ### `BcFormModal`
 `BcFormCreate` внутри модального окна. По умолчанию выезжает справа.

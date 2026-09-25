@@ -45,9 +45,9 @@
 <template>
 	<form class="bc-form-create" @submit.prevent="onSubmit">
 		<div class="bc-form-create__fields">
-			<template v-for="field in visibleFields" :key="field.key">
+			<template v-for="(field, index) in visibleFields" :key="field.key">
 				<!-- Custom slot override -->
-				<div v-if="$slots[`field-${field.key}`]" class="bc-form-create__row">
+				<div v-if="$slots[`field-${field.key}`]" class="bc-form-create__row bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<slot v-if="$slots[`label-${field.key}`]" :name="`label-${field.key}`" :field="field" />
 					<label v-else class="bc-form-create__label">
 						{{ field.label }}
@@ -61,13 +61,13 @@
 							:value="getFieldValue(field.key)"
 							:update="(val: unknown) => updateField(field.key, val)"
 							:error="groupErrors[field.key] ?? null"
-							:set-ref="setFieldRef(field.key)"
+							:setRef="setFieldRef(field.key)"
 						/>
 					</div>
 				</div>
 
 				<!-- Input / Password / Date / Datetime -->
-				<div v-else-if="field.type === 'input' || field.type === 'password' || field.type === 'date' || field.type === 'datetime'" class="bc-form-create__row">
+				<div v-else-if="field.type === 'input' || field.type === 'password' || field.type === 'date' || field.type === 'datetime'" class="bc-form-create__row bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<label v-if="field.type === 'date' || field.type === 'datetime'" class="bc-form-create__label">
 						{{ field.label }}
 						<span v-if="field.required" class="bc-form-create__required">*</span>
@@ -92,7 +92,7 @@
 				</div>
 
 				<!-- Select -->
-				<div v-else-if="field.type === 'select'" class="bc-form-create__row">
+				<div v-else-if="field.type === 'select'" class="bc-form-create__row bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<label class="bc-form-create__label">
 						{{ field.label }}
 						<span v-if="field.required" class="bc-form-create__required">*</span>
@@ -101,11 +101,13 @@
 					<div class="bc-form-create__control">
 						<bc-dropdown
 							:ref="setFieldRef(field.key)"
-							:model-value="getFieldValue(field.key)"
+							:model-value="getFieldValue(field.key) ?? null"
 							:options="resolveOptions(field)"
 							:placeholder="field.placeholder ?? field.label"
 							:key-attr="typeof field.optionKey === 'string' ? field.optionKey : 'key'"
 							:placeholder-attr="typeof field.optionLabel === 'string' ? field.optionLabel : 'placeholder'"
+							:option-key="typeof field.optionKey === 'function' ? field.optionKey : undefined"
+							:option-label="typeof field.optionLabel === 'function' ? field.optionLabel : undefined"
 							:reset-el="field.resetEl ?? true"
 							:required="field.required"
 							:readonly="disabled"
@@ -116,7 +118,7 @@
 				</div>
 
 				<!-- Multiselect -->
-				<div v-else-if="field.type === 'multiselect'" class="bc-form-create__row">
+				<div v-else-if="field.type === 'multiselect'" class="bc-form-create__row bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<label class="bc-form-create__label">
 						{{ field.label }}
 						<span v-if="field.required" class="bc-form-create__required">*</span>
@@ -142,7 +144,7 @@
 				</div>
 
 				<!-- Checkbox -->
-				<div v-else-if="field.type === 'checkbox'" class="bc-form-create__row bc-form-create__row--inline">
+				<div v-else-if="field.type === 'checkbox'" class="bc-form-create__row bc-form-create__row--inline bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<div class="bc-form-create__control">
 						<bc-checkbox
 							:ref="setFieldRef(field.key)"
@@ -156,7 +158,7 @@
 				</div>
 
 				<!-- File -->
-				<div v-else-if="field.type === 'file'" class="bc-form-create__row">
+				<div v-else-if="field.type === 'file'" class="bc-form-create__row bc-cascade-item" :style="{ '--bc-cascade-i': Math.min(index, 8) }">
 					<label class="bc-form-create__label">
 						{{ field.label }}
 						<span v-if="field.required" class="bc-form-create__required">*</span>

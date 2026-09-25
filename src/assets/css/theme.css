@@ -92,6 +92,10 @@
 		--bc-data-table-checkbox: 2;
 		--header-index: 10;
 		--more-content-index: 20;
+
+		/* --- Анимации (crossfade / каскадный въезд списка) --- */
+		--bc-anim-duration: .2s;
+		--bc-anim-ease: cubic-bezier(0.16, 1, 0.3, 1);
 	}
 
 	/* Модификаторы табов — вешаются на обёртку вокруг BcTabs / BcTabSwitcher */
@@ -124,7 +128,7 @@
 		background: transparent;
 		border-color: var(--btn-color, var(--color-primary-600));
 		color: var(--btn-color, var(--color-primary-600));
-		transition: background .15s ease;
+		transition: all .15s ease;
 
 		&:hover{
 			background: color-mix(in srgb, var(--btn-color, var(--color-primary-600)) 10%, transparent);
@@ -137,16 +141,54 @@
 		background: var(--btn-color, var(--color-primary));
 		border-color: var(--btn-color, var(--color-primary-600));
 		color: var(--color-white);
-		transition: opacity .15s ease;
+		transition: all .15s ease;
 
 		&:hover{
 			opacity: .9;
 		}
-	}
+	}bc-dots-btn
 
 	/* Модификатор — убрать бордер. Ставится поверх любого варианта. */
 	.btn-borderless{
 		border: none;
+	}
+
+	/* Crossfade между двумя состояниями одного блока: <Transition name="bc-crossfade" mode="out-in"> */
+	.bc-crossfade-enter-active,
+	.bc-crossfade-leave-active {
+		transition: opacity var(--bc-anim-duration) var(--bc-anim-ease),
+			transform var(--bc-anim-duration) var(--bc-anim-ease);
+	}
+
+	.bc-crossfade-enter-from {
+		opacity: 0;
+		transform: translateY(6px) scale(.99);
+	}
+
+	.bc-crossfade-leave-to {
+		opacity: 0;
+		transform: translateY(-4px);
+	}
+
+	/* Каскадный въезд элементов списка: класс .bc-cascade-item на каждый item,
+	   индекс — через --bc-cascade-i (инлайн-стиль). Работает и с v-if, и с v-show —
+	   display:none сбрасывает CSS-анимацию, повторный показ переигрывает её заново.
+
+	   fill-mode: backwards (НЕ both/forwards) — во время animation-delay элемент
+	   держит кадр from (скрыт), но после завершения анимации НЕ продолжает висеть
+	   на кадре to. Это важно: пока анимация "держит" transform/opacity как активная,
+	   элемент — новый stacking context, и это ломает z-index абсолютно
+	   спозиционированных потомков (например, панели bc-dropdown внутри строки формы).
+	   С backwards после завершения элемент отпускается к обычным (неанимированным)
+	   стилям, которые и без анимации равны to (opacity:1, без transform). */
+	.bc-cascade-item {
+		animation: bc-cascade-in .4s var(--bc-anim-ease) backwards;
+		animation-delay: calc(var(--bc-cascade-i, 0) * 35ms);
+	}
+
+	@keyframes bc-cascade-in {
+		from { opacity: 0; transform: translateY(8px); }
+		to   { opacity: 1; transform: none; }
 	}
 }
 

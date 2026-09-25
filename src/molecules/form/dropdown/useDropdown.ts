@@ -47,8 +47,13 @@ export function useDropdown<T = Option>(props: PropsInterface<T>, emit: Emits<T>
 	// ==============================================================
 	// 					Resolvers
 	// ==============================================================
-	const getOptionKey = (option: T): OptionKey => (option as Option)[props.keyAttr ?? "key"];
+	const getOptionKey = (option: T): OptionKey =>
+		props.optionKey
+			? props.optionKey(option)
+			: (option as Option)[props.keyAttr ?? "key"];
+
 	const getOptionPlaceholder = (option: T): string => {
+		if (props.optionLabel) return props.optionLabel(option);
 		const raw = (option as Option)[props.placeholderAttr ?? "placeholder"];
 		return raw != null ? String(raw) : "";
 	};

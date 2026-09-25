@@ -37,25 +37,27 @@
 	<div class="bc-table-filter flex-col gap-16">
 		<div class="bc-table-filter flex-between-y-center">
 			<h4 class="font-500">Фильтры</h4>
-			<bc-btn class="font-0d875 clear" @click="onClear">Очистить</bc-btn>
+			<bc-btn btn-style="outline" class="font-0d875 clear" @click="onClear">Очистить</bc-btn>
 		</div>
 
 		<div class="flex-col gap-16">
-			<template v-for="(filter, key) in filters" :key="key">
-				<bc-dropdown
-					v-if="filter.type === 'select'"
-					v-model="values[key]"
-					:options="filter.options"
-					:placeholder="filter.placeholder"
-					key-attr="value"
-					placeholder-attr="label"
-					:reset-el="true"
-				/>
-				<bc-input
-					v-else-if="filter.type === 'input'"
-					v-model="values[key]"
-					:placeholder="filter.placeholder"
-				/>
+			<template v-for="(filter, key, index) in filters" :key="key">
+				<div class="bc-cascade-item" :style="{ '--bc-cascade-i': index }">
+					<bc-dropdown
+						v-if="filter.type === 'select'"
+						v-model="values[key]"
+						:options="filter.options"
+						:placeholder="filter.placeholder"
+						key-attr="value"
+						placeholder-attr="label"
+						:reset-el="true"
+					/>
+					<bc-input
+						v-else-if="filter.type === 'input'"
+						v-model="values[key]"
+						:placeholder="filter.placeholder"
+					/>
+				</div>
 			</template>
 		</div>
 
@@ -82,7 +84,6 @@
 
 	.clear {
 		color: #DC2626;
-		padding: 0;
-		border: unset;
+		
 	}
 </style>

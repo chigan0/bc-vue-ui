@@ -27,6 +27,7 @@ export interface BcInputRules {
 	maxLen?: number;
 	equalLength?: number;
 	email?: boolean;
+	url?: boolean;
 	debugLabel?: string;
 }
 
@@ -38,9 +39,18 @@ export interface BcInputMask {
 	/** true — в modelValue уходит то же самое, что показано в поле (format(raw)), а не raw/parse(raw).
 	 *  Удобно когда prefix должен быть частью хранимого значения (напр. "KZ" в IBAN). */
 	emitFormatted?: boolean;
+	/** Фиксированный префикс внутри modelValue, когда его туда кладёт кастомный parse()
+	 *  (а не emitFormatted+prefix — там prefix играет двойную роль и для этого не подходит,
+	 *  см. phoneKzMask: prefix="+7 (" нужен для разбора ввода, а в modelValue лежит "+7").
+	 *  minLen/maxLen/equalLength меряются без этого префикса. */
+	valuePrefix?: string;
 	/** true — ввод приводится к верхнему регистру до любой другой обработки (в т.ч. до
 	 *  сравнения с prefix — иначе "kz..." не распознаётся как уже введённый "KZ" и задваивается). */
 	uppercase?: boolean;
+	/** Какие символы вырезать из сырого ввода в onInput. По умолчанию — /[^\d\w]/g (только
+	 *  буквы/цифры/_), это годится для телефона/IBAN, но убивает URL (режет ./:/​/​). Маски
+	 *  со свободным текстом (urlMask и т.п.) задают свой, более узкий паттерн. */
+	stripPattern?: RegExp;
 }
 
 
@@ -59,6 +69,9 @@ export interface BcInputProps extends BcInputRules {
 	clearable?: boolean;
 	/** Первая буква — заглавная, пробелы по краям обрезаются. Работает независимо от mask. */
 	capitalize?: boolean;
+	/** Только для type="password": доп. кнопка рядом с глазом — сгенерировать случайный
+	 *  пароль и подставить в поле (со снятием маскировки, чтобы было видно результат). */
+	generatable?: boolean;
 
 	// --- Стилизация ---
 	inputErrorClass?: string;

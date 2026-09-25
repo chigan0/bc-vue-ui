@@ -5,6 +5,7 @@ export default {
 		maxLen: 'Максимальная длина — {len} символов.',
 		equalLength: 'Длина должна быть ровно {len} символов.',
 		email: 'Неверный формат email.',
+		url: 'Неверный формат ссылки.',
 		requiredSelect: 'Поле обязательно для выбора.',
 		unsupportedFormat: 'Формат "{name}" не поддерживается',
 		fileTooLarge: 'Файл "{name}" превышает {maxSize} MB',
@@ -70,5 +71,10 @@ export default {
 	},
 	alert: {
 		close: 'Закрыть уведомление',
+	},
+	input: {
+		showPassword: 'Показать пароль',
+		hidePassword: 'Скрыть пароль',
+		generatePassword: 'Сгенерировать пароль',
 	},
 }

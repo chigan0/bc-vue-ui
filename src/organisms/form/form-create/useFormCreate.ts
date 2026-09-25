@@ -43,8 +43,22 @@ export function useFormCreate(
 		schema().filter(f => !f.hidden)
 	);
 
-	const setFieldRef = (key: string) => (el: any) => {
-		fieldRefs.value[key] = el;
+	// Мемоизируем по ключу — иначе setFieldRef(key) возвращает новую функцию на
+	// КАЖДЫЙ рендер (шаблон вызывает её инлайново: :ref="setFieldRef(field.key)"),
+	// Vue видит смену идентичности ref-колбэка и на каждый ре-рендер формы (а он
+	// летит от любого ввода в любом поле, т.к. меняется общий modelValue) дёргает
+	// старый колбэк с null, затем новый — с элементом. Из-за этого fieldRefs
+	// может быть null именно в момент клика на submit. Стабильная функция на ключ
+	// убирает remount ref'а полностью.
+	const fieldRefFns = new Map<string, (el: any) => void>();
+
+	const setFieldRef = (key: string) => {
+		let fn = fieldRefFns.get(key);
+		if (!fn) {
+			fn = (el: any) => { fieldRefs.value[key] = el; };
+			fieldRefFns.set(key, fn);
+		}
+		return fn;
 	};
 
 	const updateField = (key: string, value: unknown) => {

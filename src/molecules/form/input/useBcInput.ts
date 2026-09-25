@@ -17,12 +17,17 @@ export function useBcInput(
 		// minLen/maxLen/equalLength в rules по умолчанию посчитаны маской по кол-ву
 		// слотов ввода (без префикса). Сравниваем длину без префикса, чтобы не сравнивать
 		// "18 слотов" с "20 символами включая статичный префикс".
-		const prefix = props.mask?.emitFormatted ? props.mask.prefix : undefined;
+		// valuePrefix — тот же случай, но когда префикс в modelValue кладёт кастомный
+		// parse(), а не emitFormatted (см. phoneKzMask).
+		const prefix = props.mask?.emitFormatted ? props.mask.prefix : props.mask?.valuePrefix;
 		const val = prefix && raw.startsWith(prefix) ? raw.slice(prefix.length) : raw;
 
 		if (!r.required && !val.trim()) return null;
 		if (r.required  && !val.trim()) return validationMessages.required();
 		if (r.email     && !regex.email.test(val)) return validationMessages.email();
+		// url валидируем по raw (с префиксом "https://"), не по val (он без префикса
+		// для длины) — сам regex проверяет именно наличие протокола.
+		if (r.url       && !regex.url.test(raw)) return validationMessages.url();
 
 		if (r.equalLength != null && val.length !== r.equalLength)
 			return validationMessages.equalLength(r.equalLength);

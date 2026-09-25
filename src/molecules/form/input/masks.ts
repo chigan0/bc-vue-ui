@@ -82,9 +82,28 @@ export const phoneKzMask: BcInputMask = {
 		...kzPhoneBase.inputProps, // equalLength: 10 из createMask
 		type: 'digits',
 	},
+	// parse() кладёт в modelValue "+7" + 10 цифр — valuePrefix говорит валидации
+	// длины (equalLength: 10) не считать эти 2 символа префикса.
+	valuePrefix: '+7',
 	format: (raw: string): string => kzPhoneBase.format(toKzPhoneDigits(raw)),
 	parse:  (raw: string): string => {
 		const digits = toKzPhoneDigits(raw);
 		return digits ? `+7${digits}` : '';
+	},
+};
+
+/** URL: без принудительного prefix — юзер сам пишет схему (http:// или https://).
+ *  Раньше тут был жёсткий prefix "https://": (а) не давал выбрать http — юзер не
+ *  мог напечатать "http://" сам, format() тут же переписывал первую же букву в
+ *  "https://h"; (б) ломался при бэкспейсе внутрь префикса (см. историю правок
+ *  useBcInputValue.onInput). Валидацию формата (обязательна схема http(s)://)
+ *  по-прежнему делает regex.url через inputProps.url — маска тут только чистит
+ *  пробелы, дефолтный /[^\d\w]/g убил бы ./:/​/, они часть URL. */
+export const urlMask: BcInputMask = {
+	format: (raw: string): string => raw,
+	stripPattern: /\s/g,
+	inputProps: {
+		type: 'text',
+		url: true,
 	},
 };

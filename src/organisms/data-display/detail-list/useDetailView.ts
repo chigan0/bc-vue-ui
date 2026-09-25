@@ -21,7 +21,10 @@ export function useDetailView<T extends Record<string, unknown>>(
 	};
 
 	const isVisible = (field: DetailField<T>): boolean => {
-		if (typeof field.visible === 'function') return field.visible(data()!);
+		if (typeof field.visible === 'function') {
+			const d = data();
+			return d ? field.visible(d) : false;
+		}
 		return field.visible !== false;
 	};
 

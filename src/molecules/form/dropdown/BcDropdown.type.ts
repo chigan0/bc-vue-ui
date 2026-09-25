@@ -12,6 +12,10 @@ export interface PropsInterface<T = Option> {
 	maxSizeOnPx?: number;
 	keyAttr?: string;
 	placeholderAttr?: string;
+	/** Функция-аксессор ключа опции — приоритетнее keyAttr, когда задана (как в BcMultiSelect). */
+	optionKey?: (option: T) => OptionKey;
+	/** Функция-аксессор лейбла опции — приоритетнее placeholderAttr, когда задана (как в BcMultiSelect). */
+	optionLabel?: (option: T) => string;
 	resetEl?: boolean;
 	readonly?: boolean;
 	required?: boolean;

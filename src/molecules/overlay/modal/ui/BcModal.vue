@@ -1,6 +1,7 @@
 <script setup lang="ts">
 	import { ref, watch, useSlots } from 'vue';
 	import { useAttrs } from 'vue';
+	import { BcBtn } from '../../../../atoms';
 	import type { ModalSlots, ModalProps, ModalEmit } from '../model/Modal.type';
 	import { EModalVariant } from '../model/Modal.type';
 	import { useModal } from '../model/useModal';
@@ -85,7 +86,9 @@
 			@close:trigger="cancelClose"
 		>
 			<template #head>
-				{{ props.confirmTitle ?? 'Вы уверены что хотите закрыть?' }}
+				<p class="font-600">
+					{{ props.confirmTitle ?? 'Вы уверены что хотите закрыть?' }}
+				</p>
 			</template>
 
 			<p class="bc-confirm-subtitle">
@@ -94,12 +97,21 @@
 
 			<template #footer>
 				<div class="bc-confirm-actions">
-					<button class="bc-confirm-btn bc-confirm-btn--close" @click="confirmAndClose">
+					<bc-btn @click="confirmAndClose" class="bc-confirm-btn--close grow-1 w-50">
+						{{ props.confirmCloseText ?? 'Закрыть' }}
+					</bc-btn>
+
+					<bc-btn class="bc-confirm-btn--stay grow-1 w-50" @click="cancelClose">
+						{{ props.confirmCancelText ?? 'Остаться' }}
+					</bc-btn>
+
+					<!-- <button class="bc-confirm-btn bc-confirm-btn--close" >
 						{{ props.confirmCloseText ?? 'Закрыть' }}
 					</button>
+
 					<button class="bc-confirm-btn bc-confirm-btn--stay" @click="cancelClose">
 						{{ props.confirmCancelText ?? 'Остаться' }}
-					</button>
+					</button> -->
 				</div>
 			</template>
 		</BcModal>
@@ -109,6 +121,7 @@
 <style scoped>
 	.modal{
 		--bc-modal-padding: 16px 32px;
+		--modal-max-width: 560px;
 	}
 
 	.modal-overlay {
@@ -152,7 +165,7 @@
 	:is(.right-slide, .left-slide) {
 		height: 100%;
 		width: 100%;
-		max-width: var(--bc-slide-max-width, 560px);
+		max-width: var(--bc-slide-max-width, var(--modal-max-width));
 		max-height: unset;
 	}
 
@@ -190,6 +203,9 @@
 	.bc-modal-body {
 		overflow-y: hidden;
 		padding: var(--bc-modal-padding);
+
+		scrollbar-width: thin;
+    	scrollbar-color: var(--color-primary) #F9FAFB;
 	}
 
 	.modal-body__container{
@@ -241,17 +257,6 @@
 	.bc-confirm-actions {
 		display: flex;
 		gap: 12px;
-	}
-
-	.bc-confirm-btn {
-		flex: 1;
-		padding: 10px 16px;
-		border-radius: 8px;
-		font-size: 14px;
-		font-weight: 500;
-		cursor: pointer;
-		border: none;
-		transition: opacity 0.15s ease;
 	}
 
 	.bc-confirm-btn:hover { opacity: 0.85; }

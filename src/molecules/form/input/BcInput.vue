@@ -36,7 +36,7 @@
 					slots.icon && props.iconPosition === 'right' && 'bc-input--icon-right',
 					showActions && 'bc-input--has-actions',
 				]"
-				:type="effectiveParams.type === 'number' || effectiveParams.type === 'digits' ? 'text' : effectiveParams.type"
+				:type="resolvedInputType"
 				:inputmode="effectiveParams.type === 'digits' ? 'numeric' : effectiveParams.type === 'number' ? 'decimal' : undefined"
 				:value="displayValue"
 				:aria-labelledby="ariaLabelledby"
@@ -53,16 +53,44 @@
 
 			<span v-if="showActions" class="bc-input__actions">
 				<slot v-if="slots.actions" name="actions" :clear="onClear" :has-value="hasValue" />
-				<button
-					v-else-if="props.clearable && hasValue"
-					type="button"
-					class="bc-input__clear"
-					tabindex="-1"
-					@mousedown.prevent
-					@click="onClear"
-				>
-					<x-mark-icon class="icon" />
-				</button>
+
+				<template v-else>
+					<button
+						v-if="isPasswordType && props.generatable"
+						type="button"
+						class="bc-input__generate-password"
+						tabindex="-1"
+						:aria-label="ariaGeneratePasswordLabel"
+						@mousedown.prevent
+						@click="onGeneratePassword"
+					>
+						<arrow-path-icon class="icon" />
+					</button>
+
+					<button
+						v-if="isPasswordType"
+						type="button"
+						class="bc-input__toggle-password"
+						tabindex="-1"
+						:aria-label="isPasswordVisible ? t('bc.input.hidePassword') : t('bc.input.showPassword')"
+						@mousedown.prevent
+						@click="isPasswordVisible = !isPasswordVisible"
+					>
+						<eye-slash-icon v-if="isPasswordVisible" class="icon" />
+						<eye-icon v-else class="icon" />
+					</button>
+
+					<button
+						v-if="props.clearable && hasValue"
+						type="button"
+						class="bc-input__clear"
+						tabindex="-1"
+						@mousedown.prevent
+						@click="onClear"
+					>
+						<x-mark-icon class="icon" />
+					</button>
+				</template>
 			</span>
 		</fieldset>
 
@@ -76,7 +104,9 @@
 
 <script setup lang="ts"> 
 	import { useAttrs, useSlots, computed, ref, watch, onMounted, nextTick, useId } from 'vue';
-	import { XMarkIcon } from '@heroicons/vue/24/outline';
+	import { XMarkIcon, EyeIcon, EyeSlashIcon, ArrowPathIcon } from '@heroicons/vue/24/outline';
+	import { t } from '../../../core/i18n';
+	import { generatePassword } from '../../../lib/helpers';
 	import { useBcInput } from './useBcInput';
 	import { useBcInputValue } from './useBcInputValue';
 	import type { BcInputProps, BcInputEmits, BcInputExpose } from './types';
@@ -113,16 +143,35 @@
 	// ==============================
 	// Значение / маска: rawValue, displayValue, onInput, эмит наружу
 	// ==============================
-	const { effectiveParams, rawValue, displayValue, onInput, resetValue, clearValue } = useBcInputValue(props, emit);
+	const { effectiveParams, rawValue, displayValue, onInput, resetValue, clearValue, setValue } = useBcInputValue(props, emit);
 
 	// hasValue — есть ли что стирать (для clearable и слота #actions)
 	const hasValue = computed(() => displayValue.value != null && String(displayValue.value).length > 0);
 
-	// showActions — рисуем правый блок, если дали #actions (всегда, содержимое решает родитель)
-	// или включили clearable и есть что стирать. readonly — вообще не показываем.
+	// --- Показать/скрыть пароль, сгенерировать случайный ---
+	const isPasswordType = computed(() => effectiveParams.value.type === 'password');
+	const isPasswordVisible = ref(false);
+	const ariaGeneratePasswordLabel = computed(() => t('bc.input.generatePassword'));
+
+	const onGeneratePassword = () => {
+		setValue(generatePassword());
+		isPasswordVisible.value = true;
+	};
+
+	// Реальный type у <input>: number/digits всегда текстовые поля (см. onInput),
+	// password переключается глазом между 'password' и 'text'.
+	const resolvedInputType = computed(() => {
+		if (effectiveParams.value.type === 'number' || effectiveParams.value.type === 'digits') return 'text';
+		if (isPasswordType.value) return isPasswordVisible.value ? 'text' : 'password';
+		return effectiveParams.value.type;
+	});
+
+	// showActions — рисуем правый блок, если дали #actions (всегда, содержимое решает родитель),
+	// включили clearable и есть что стирать, или это поле пароля (кнопка-глаз). readonly — не показываем.
 	const showActions = computed(() => {
 		if (props.readonly) return false;
 		if (slots.actions) return true;
+		if (isPasswordType.value) return true;
 		return !!props.clearable && hasValue.value;
 	});
 
@@ -431,7 +480,9 @@
 
 	.bc-input--has-actions { padding-right: var(--bc-input-actions-space, 34px); }
 
-	.bc-input__clear {
+	.bc-input__clear,
+	.bc-input__toggle-password,
+	.bc-input__generate-password {
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -445,7 +496,15 @@
 		transition: color .15s ease;
 	}
 
-	.bc-input__clear:hover { color: var(--bc-input-clear-hover-color, var(--grey-500)); }
+	.bc-input__clear:hover,
+	.bc-input__toggle-password:hover,
+	.bc-input__generate-password:hover { color: var(--bc-input-clear-hover-color, var(--grey-500)); }
+
+	.bc-input__toggle-password .icon,
+	.bc-input__generate-password .icon {
+		width: 16px;
+		height: 16px;
+	}
 
 	.bc-input__clear .icon {
 		width: 16px;

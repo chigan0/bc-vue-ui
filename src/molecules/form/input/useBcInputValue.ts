@@ -14,6 +14,7 @@ export function useBcInputValue(props: Readonly<BcInputProps>, emit: BcInputEmit
 			required: props.required ?? mp?.required,
 			equalLength: props.equalLength ?? mp?.equalLength,
 			email: props.email ?? mp?.email,
+			url: props.url ?? mp?.url,
 		};
 	});
 
@@ -91,7 +92,16 @@ export function useBcInputValue(props: Readonly<BcInputProps>, emit: BcInputEmit
 			while (prefix && input.startsWith(prefix)) {
 				input = input.slice(prefix.length);
 			}
-			input = input.replace(/[^\d\w]/g, '');
+
+			// Юзер бэкспейсом залез внутрь самого prefix (тот не защищён от редактирования,
+			// это обычный текст в поле) — остался его огрызок, не полное совпадение, поэтому
+			// цикл выше его не срезал. Это не данные юзера, а мусор — считаем ввод пустым,
+			// иначе на следующий format() префикс задвоится поверх этого огрызка.
+			if (prefix && input.length < prefix.length && prefix.startsWith(input)) {
+				input = '';
+			}
+
+			input = input.replace(props.mask.stripPattern ?? /[^\d\w]/g, '');
 		}
 
 		// type="number" — фильтруем
@@ -159,6 +169,24 @@ export function useBcInputValue(props: Readonly<BcInputProps>, emit: BcInputEmit
 		emit('update:modelValue', null);
 	};
 
+	// Программная простановка значения (напр. кнопкой «сгенерировать») — та же
+	// нормализация/эмит, что в onInput, но без реального события <input>.
+	const setValue = (value: string) => {
+		rawValue.value = value;
+
+		if (value === '') {
+			emitModelValue(null);
+		} else if (effectiveParams.value.type === 'number') {
+			const num = Number(value);
+			emitModelValue(isNaN(num) ? null : num);
+		} else if (props.mask?.emitFormatted) {
+			emitModelValue(props.mask.format(value));
+		} else {
+			const out = props.mask?.parse ? props.mask.parse(value) : value;
+			emitModelValue(out === '' ? null : out);
+		}
+	};
+
 	return {
 		effectiveParams,
 		rawValue,
@@ -166,5 +194,6 @@ export function useBcInputValue(props: Readonly<BcInputProps>, emit: BcInputEmit
 		onInput,
 		resetValue,
 		clearValue,
+		setValue,
 	};
 }

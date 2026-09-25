@@ -5,6 +5,7 @@ export default {
     maxLen: 'Ең көп ұзындық — {len} таңба.',
     equalLength: 'Ұзындық дәл {len} таңба болуы керек.',
     email: 'Email пішімі дұрыс емес.',
+    url: 'Сілтеме пішімі дұрыс емес.',
     requiredSelect: 'Таңдау міндетті.',
     unsupportedFormat: '"{name}" пішімі қолдау көрсетілмейді',
     fileTooLarge: '"{name}" файлы {maxSize} MB-тан асады',
@@ -68,5 +69,10 @@ export default {
   },
   alert: {
     close: 'Хабарламаны жабу',
+  },
+  input: {
+    showPassword: 'Құпия сөзді көрсету',
+    hidePassword: 'Құпия сөзді жасыру',
+    generatePassword: 'Құпия сөзді жасау',
   },
 }

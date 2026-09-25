@@ -7,11 +7,11 @@
 </script>
 
 <template>
-	<bc-btn v-bind="props" class="bc-dots-btn flex-column-center">
+	<bc-btn v-bind="props" :btn-style="null" class="bc-dots-btn flex-column-center">
 		<div aria-hidden="true"></div>
 		<div aria-hidden="true"></div>
 		<div aria-hidden="true"></div>
-		<slot />
+		<slot /> 
 	</bc-btn>
 </template>
 
@@ -28,9 +28,9 @@
 		border: var(--bc-dots-btn-border, 1px solid var(--color-black));
 	}
 
-	.bc-dots-btn:hover{
+	/* .bc-dots-btn:hover{
 		opacity: .7;
-	}
+	} */
 
 	.bc-dots-btn div{
 		content: "";

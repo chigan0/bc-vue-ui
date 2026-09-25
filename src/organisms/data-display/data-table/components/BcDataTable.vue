@@ -228,10 +228,10 @@
 					<div v-if="permittedActions.length" class="bc-data-table__cell bc-data-table__more bc-table-valign-center">
 						<bc-dots-btn
 							v-if="visibleActionsFor(row.row).length"
-							class="bc-data-table__more-dots"
+							class="bc-data-table__more-dots btn-borderless"
 							@click.stop="toggleMore(row.id)"
 							:class="{'active': isMoreActive(row.id)}"
-						>
+						> 
 							<transition>
 								<div class="bc-data-table__more-context" v-if="isMoreActive(row.id)" @click.stop="() => {}">
 									<ul class="bc-data-table__more-list">
@@ -273,6 +273,7 @@
 		/* border: var(--bc-data-table-border, 1px solid #E5E7EB); */
 		border-top: 0;
 		border-bottom: unset;
+		--bc-dots-btn-border: 0;
 	}
 
 	.bc-data-table__container {

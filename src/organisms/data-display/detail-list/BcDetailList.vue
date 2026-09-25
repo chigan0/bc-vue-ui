@@ -1,4 +1,5 @@
 <script setup lang="ts" generic="T extends Record<string, unknown>">
+	import { computed, useSlots } from 'vue';
 	import { t } from '../../../core/i18n';
 	import { Modal } from '../../../molecules/overlay/modal';
 	import { BcInput } from '../../../molecules/form/input';
@@ -16,7 +17,7 @@
 		(e: 'save', changes: Record<string, unknown>, done: () => void, fail: () => void): void;
 	}>();
 
-	const {
+	const { 
 		modalRef,
 		editing,
 		pending,
@@ -38,6 +39,33 @@
 	);
 
 	defineExpose<BcDetailListExpose>(expose);
+
+	// В режиме редактирования редактируемые поля поднимаются наверх;
+	// порядок в обычном просмотре не трогаем.
+	const orderedFields = computed(() =>
+		editing.value
+			? [...props.fields].sort((a, b) => Number(!!b.editable) - Number(!!a.editable))
+			: props.fields
+	);
+
+	// Вынесено из template: v-if внутри v-for мешает TransitionGroup корректно
+	// отслеживать реально уходящие/остающиеся строки по key.
+	const visibleFields = computed(() => orderedFields.value.filter(isVisible));
+
+	// Modal рендерит .bc-modal-footer как только передан слот #footer, вне зависимости
+	// от того, есть ли внутри реальный контент — поэтому решаем сами, передавать ли слот.
+	const slots = useSlots();
+	const hasFooter = computed(() => editing.value || !!slots.actions);
+
+	// Разная ширина полосок по строкам — чтобы скелетон не выглядел как 6 одинаковых плашек
+	const skeletonRows = [
+		['25%', '45%'],
+		['35%', '60%'],
+		['30%', '35%'],
+		['20%', '50%'],
+		['40%', '55%'],
+		['28%', '40%'],
+	];
 </script>
 
 <template>
@@ -50,7 +78,7 @@
 
 				<bc-btn
 					v-if="hasEditable && !editing"
-					class="btn btn-outline"
+					:is-not-allowed="props.loading"
 					@click="startEdit"
 				>
 					{{ t('bc.detailList.edit') }}
@@ -58,60 +86,61 @@
 			</div>
 		</template>
 
-		<div class="bc-detail-list flex-col">
-			<template v-if="props.loading">
-				<div v-for="n in 6" :key="n" class="bc-detail-list__row flex-between">
-					<skeleton width="30%" height="14px" radius="6px" />
-					<skeleton width="50%" height="14px" radius="6px" />
-				</div>
-			</template>
-
-			<template v-else>
-				<template v-for="field in fields" :key="field.key">
-					<div
-						v-if="isVisible(field)"
-						class="bc-detail-list__row gap-12"
-						:class="editing && field.editable ? 'bc-detail-list__row--edit flex-col' : 'flex-between'"
-					>
-						<span class="bc-detail-list__label color-secondary font-500">{{ field.label }}</span>
-
-						<!-- EDIT -->
-						<template v-if="editing && field.editable">
-							<slot
-								:name="`edit-${field.key}`"
-								:value="localValues[field.key]"
-								:update="(val: unknown) => updateField(field.key, val)"
-								:pending="pending"
-							>
-								<bc-input
-									:model-value="inputValue(field.key)"
-									@update:model-value="(val) => updateField(field.key, val)"
-									:readonly="pending"
-									:placeholder="field.label"
-									v-bind="field.inputProps"
-								/>
-							</slot>
-						</template>
-
-						<!-- VIEW -->
-						<template v-else>
-							<div class="bc-detail-list__val-container justify-start grow-1">
-								<slot
-									:name="field.key"
-									:value="data ? (data as any)[field.key] : undefined"
-									:display="displayValue(field)"
-									:field="field"
-								>
-									<span>{{ displayValue(field) }}</span>
-								</slot>
-							</div>
-						</template>
-					</div>
-				</template>
-			</template>
+		<div v-if="props.loading" class="bc-detail-list flex-col">
+			<div v-for="(row, n) in skeletonRows" :key="n" class="bc-detail-list__row flex-between">
+				<skeleton :style="{ display: 'block', width: row[0] }" width="100%" height="14px" radius="6px" />
+				<skeleton :style="{ display: 'block', width: row[1] }" width="100%" height="14px" radius="6px" />
+			</div>
 		</div>
 
-		<template #footer>
+		<Transition v-else name="bc-crossfade" mode="out-in">
+			<div :key="editing ? 'edit' : 'view'" class="bc-detail-list flex-col">
+				<div
+					v-for="(field, index) in visibleFields"
+					:key="field.key"
+					class="bc-detail-list__row bc-cascade-item gap-24"
+					:class="editing && field.editable ? 'bc-detail-list__row--edit flex-col' : 'flex-between'"
+					:style="{ '--bc-cascade-i': Math.min(index, 8) }"
+				>
+					<span class="bc-detail-list__label color-secondary font-500">
+						{{ field.label }}
+					</span>
+
+					<!-- EDIT -->
+					<div v-if="editing && field.editable" class="grow-1">
+						<slot
+							:name="`edit-${field.key}`"
+							:value="localValues[field.key]"
+							:update="(val: unknown) => updateField(field.key, val)"
+							:pending="pending"
+						>
+							<bc-input
+								:model-value="inputValue(field.key)"
+								@update:model-value="(val) => updateField(field.key, val)"
+								:floating-label="false"
+								:readonly="pending"
+								:placeholder="field.label"
+								v-bind="field.inputProps"
+							/>
+						</slot>
+					</div>
+
+					<!-- VIEW -->
+					<div v-else class="bc-detail-list__val-container justify-start grow-1">
+						<slot
+							:name="field.key"
+							:value="data ? (data as any)[field.key] : undefined"
+							:display="displayValue(field)"
+							:field="field"
+						>
+							<span>{{ displayValue(field) }}</span>
+						</slot>
+					</div>
+				</div>
+			</div>
+		</Transition>
+
+		<template v-if="hasFooter" #footer>
 			<div v-if="editing" class="bc-detail-list__footer flex">
 				<bc-btn
 					class="bc-detail-list__cancel-btn"
@@ -157,7 +186,7 @@
 	}
 
 	.bc-detail-list__label {
-		min-width: 30%;
+		min-width: 35%;
 		font-size: var(--bc-detail-label-size, .875rem);
 	}
 

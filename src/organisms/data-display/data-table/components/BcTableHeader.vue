@@ -3,7 +3,7 @@
 	import { FunnelIcon } from '@heroicons/vue/24/outline';
 	import { MagnifyingGlassIcon } from '@heroicons/vue/24/solid';
 	import { BcInput } from '../../../../molecules/form/input';
-	import { BcBtn } from '../../../../atoms/action/button';
+	import { BcBtn, BcIconBtn } from '../../../../atoms/action/button';
 	import { BcDropdown } from '../../../../molecules/form/dropdown';
 	import { debounce } from '../../../../lib/helpers';
 	import { useClickOutside } from '../../../../lib/composables/useClickOutside';
@@ -121,20 +121,21 @@
 			</div>
 
 			<div class="table-header__btns">
-				<bc-btn
+				<bc-icon-btn
 					v-if="hasLowFilters"
 					ref="btnRef"
-					class="p-8 table-header__action-el th-filter-btn table-header__vis-el"
+					class="p-8"
+					style="position: relative;"
 					:class="{ 'is-active': isFilterOpen }"
 					@click="emit('toggle-filter')"
 				>
 					<div v-if="lowActiveCount" class="th-filter-count">{{ lowActiveCount }}</div>
 					<funnel-icon class="icon size-16"/>
-				</bc-btn>
+				</bc-icon-btn>
 			</div>
 		</div>
 
-		<transition name="hf">
+		<transition name="bc-crossfade">
 			<div ref="filterRef" class="bc-table-hf p-20" v-show="isFilterOpen && hasLowFilters">
 				<bc-table-filter
 					:filters="lowFilters"
@@ -214,20 +215,4 @@
 		box-shadow: 0px 3px 10px 0px #00000024;
 	}
 
-	.hf-enter-active,
-	.hf-leave-active {
-		transition: opacity 0.25s ease, transform 0.25s ease;
-	}
-
-	.hf-enter-from,
-	.hf-leave-to {
-		opacity: 0;
-		transform: translateY(-8px) scale(0.98);
-	}
-
-	.hf-enter-to,
-	.hf-leave-from {
-		opacity: 1;
-		transform: translateY(0) scale(1);
-	}
 </style>

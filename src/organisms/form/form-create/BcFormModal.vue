@@ -65,7 +65,12 @@
 </script>
 
 <template>
-	<bc-modal ref="modalRef" :variant="variant" @close:trigger="emit('close')">
+	<bc-modal 
+		ref="modalRef" 
+		:variant="variant" 
+		@close:trigger="emit('close')"
+		:confirm-close="true"
+	>
 		<template #head>
 			<h3>{{ title ?? t('bc.formModal.title') }}</h3>
 		</template>
@@ -83,7 +88,14 @@
 				@submit="onSubmit"
 			>
 				<template v-for="(_, name) in $slots" :key="name" #[name]="slotProps">
-					<slot :name="name" v-bind="slotProps ?? {}" />
+					<slot
+						:name="name"
+						:field="slotProps?.field"
+						:value="slotProps?.value"
+						:update="slotProps?.update"
+						:error="slotProps?.error"
+						:setRef="slotProps?.setRef"
+					/>
 				</template>
 			</bc-form-create>
 		</div>
