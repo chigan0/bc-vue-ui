@@ -18,10 +18,10 @@ d<script setup lang="ts" generic="T extends TableRow">
 	});
 
 	const emit = defineEmits<{
-		(e: 'row-click',  row: Record<string, unknown>): void;
+		(e: 'row-click',  row: T): void;
 		(e: 'row-open',   id: string): void;
-		(e: 'cell-click', payload: { key: string; value: unknown; row: Record<string, unknown> }): void;
-		(e: 'action',     payload: { action: string; row: Record<string, unknown> }): void;
+		(e: 'cell-click', payload: { key: string; value: unknown; row: T }): void;
+		(e: 'action',     payload: { action: string; row: T }): void;
 	}>();
 
 	const tableRef     = ref<BCDataTableExpose | null>(null);
@@ -109,9 +109,9 @@ d<script setup lang="ts" generic="T extends TableRow">
 			:loading="loading"
 			:selectable="props.selectable"
 			ref="tableRef"
-			@row-click="(row) => { onRowOpen(String(row.id)); emit('row-click', row); }"
-			@cell-click="(payload) => emit('cell-click', payload)"
-			@action="(payload) => emit('action', payload)"
+			@row-click="(row) => { onRowOpen(String(row.id)); emit('row-click', row as T); }"
+			@cell-click="(payload) => emit('cell-click', payload as { key: string; value: unknown; row: T })"
+			@action="(payload) => emit('action', payload as { action: string; row: T })"
 		>
 			<template
 				v-for="col in tableHeader"
